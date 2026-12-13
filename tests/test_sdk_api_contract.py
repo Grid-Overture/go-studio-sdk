@@ -5,6 +5,7 @@ Gridoverture-Contract header: another major fails with both versions named, a ne
 and a Deprecation or Sunset header becomes a warning with its dates.
 """
 
+import ast
 import json
 import pathlib
 import warnings
@@ -15,7 +16,9 @@ from sdk_fakes import STORAGE, project_body
 
 import gridoverture as go
 
-SPEC = pathlib.Path(__file__).resolve().parents[1] / "spec" / "openapi.public.json"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SPEC = ROOT / "spec" / "openapi.public.json"
+GENERATED_CONTRACT = ROOT / "src" / "gridoverture" / "_generated" / "contract.py"
 MAJOR, MINOR, _ = (int(part) for part in go.CONTRACT.split("."))
 
 
@@ -27,6 +30,22 @@ def answer(body, status=200, **headers):
 
 def test_the_contract_is_the_version_of_the_spec_the_client_was_generated_from():
     assert json.loads(SPEC.read_text(encoding="utf-8"))["info"]["version"] == go.CONTRACT
+
+
+def test_the_contract_has_a_docstring_of_its_own():
+    # A str has no __doc__ of its own: documentation tools read the string literal that follows
+    # the assignment, and the module's docstring describes the module, not the constant.
+    statements = ast.parse(GENERATED_CONTRACT.read_text(encoding="utf-8")).body
+    names = [
+        [target.id for target in statement.targets if isinstance(target, ast.Name)]
+        if isinstance(statement, ast.Assign)
+        else []
+        for statement in statements
+    ]
+    position = next(index for index, assigned in enumerate(names) if "CONTRACT" in assigned)
+    following = statements[position + 1] if position + 1 < len(statements) else None
+    assert isinstance(following, ast.Expr) and isinstance(following.value, ast.Constant)
+    assert isinstance(following.value.value, str) and following.value.value.strip()
 
 
 def test_a_newer_minor_of_the_same_major_works(api, client):

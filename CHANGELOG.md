@@ -6,6 +6,11 @@ follow [semantic versioning](https://semver.org).
 
 ## [Unreleased]
 
+### Fixed
+
+- `go.CONTRACT` has a docstring of its own, which documentation tools and editors show. Its
+  description was only in the docstring of the module that defines it.
+
 ## [0.2.0] - 2026-11-25
 
 Implements API contract 1.0.0, from the platform's public API at
