@@ -6,6 +6,15 @@ follow [semantic versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-13
+
+### Fixed
+
+- `IdempotencyKeyReusedError.key` and `StoredFile`'s fields have docstrings, so documentation
+  tools, the platform's Python reference among them, document every public name. A test now
+  fails when an exported class's public attribute or method has none.
+- The reference says `go.CONTRACT` is `"1.1.0"`, the contract this release implements.
+
 ## [0.3.0] - 2026-12-13
 
 Implements API contract 1.1.0, from the platform's public API at
@@ -92,7 +101,8 @@ The first release on its own repository.
 - The low-level client generated from the vendored `spec/openapi.public.json`, with
   `scripts/sync_openapi.py` and the `sync-openapi` workflow to take a newer one.
 
-[Unreleased]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Grid-Overture/gridoverture-sdk/releases/tag/v0.1.0

@@ -357,7 +357,7 @@ Lists and reads are not retried.
 ## The API contract
 
 ```python
-go.CONTRACT  # "1.0.0": the contract the SDK was generated from, spec/openapi.public.json's version
+go.CONTRACT  # "1.1.0": the contract the SDK was generated from, spec/openapi.public.json's version
 go.__version__  # the SDK's own version
 ```
 

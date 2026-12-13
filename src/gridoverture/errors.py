@@ -77,6 +77,7 @@ class IdempotencyKeyReusedError(InvalidRequestError):
     """
 
     key: str | None = None
+    """The Idempotency-Key the API refused, or None when it is not known."""
 
 
 class AuthenticationError(ApiError):
