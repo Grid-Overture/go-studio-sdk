@@ -26,13 +26,14 @@ class Artifact:
     """ A stored file and where to download it from; `download_url` is valid for 30 minutes.
 
         Attributes:
-            id (UUID):
-            sha256 (str):
-            kind (str):
-            media_type (str):
-            size_bytes (int):
-            created_at (datetime.datetime):
-            download_url (str):
+            id (UUID): The artifact's id
+            sha256 (str): The SHA-256 of its bytes, in hexadecimal
+            kind (str): What it is: `upload`, a file a user sent; `cgmes`, a version's model as a zip of its profiles;
+                `studio-project`, a version saved in the Studio; or what a job stored, such as `conversion_report` or `export`
+            media_type (str): Its media type
+            size_bytes (int): Its size, in bytes
+            created_at (datetime.datetime): When it was stored
+            download_url (str): A signed URL to GET the file from, with no credential, for 30 minutes
      """
 
     id: UUID

@@ -20,7 +20,8 @@ T = TypeVar("T", bound="VersionSummary")
 
 @_attrs_define
 class VersionSummary:
-    """ What a list shows of it, its bus count for one
+    """ What a list shows of it, its bus count for one. A list carries it whole up to 4,000 characters of JSON and empty
+    beyond; the version itself always whole
 
      """
 

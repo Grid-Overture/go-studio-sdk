@@ -256,3 +256,33 @@ def test_a_version_downloads_its_model(version, api, tmp_path):
     api.on("GET", f"/artifacts/{version.file.id}", ok(artifact_body(version.file.id, url)))
     api.on("GET", "/download/model", httpx2.Response(200, content=b"PK cgmes"))
     assert version.download(tmp_path / "model.zip").read_bytes() == b"PK cgmes"
+
+
+def test_a_job_names_the_params_it_left_out_and_reads_them_whole(client, api):
+    job_id = uuid.uuid4()
+    body = job_body("validation", "done", job_id=job_id)
+    body["params"] = {"levels": ["physics"]}
+    body["omitted_params"] = {"touched": {"items": 4000, "size_bytes": 152000}}
+    whole = {"levels": ["physics"], "touched": [f"mrid-{n}" for n in range(4000)]}
+    api.on("GET", f"/jobs/{job_id}", ok(body))
+    api.on("GET", f"/jobs/{job_id}/params", ok(whole))
+
+    job = client.jobs.get(job_id)
+
+    assert job.params == {"levels": ["physics"]}
+    assert job.omitted_params == {"touched": {"items": 4000, "size_bytes": 152000}}
+    assert job.whole_params() == whole
+
+
+def test_a_job_with_nothing_left_out_has_no_omitted_params(client, api):
+    job_id = uuid.uuid4()
+    api.on("GET", f"/jobs/{job_id}", ok(job_body("export", job_id=job_id)))
+    assert client.jobs.get(job_id).omitted_params == {}
+
+
+def test_the_whole_params_of_a_job_the_user_does_not_see_are_not_found(client, api):
+    job_id = uuid.uuid4()
+    api.on("GET", f"/jobs/{job_id}", ok(job_body("export", job_id=job_id)))
+    api.on("GET", f"/jobs/{job_id}/params", problem(404, "no such job"))
+    with pytest.raises(go.NotFoundError):
+        client.jobs.get(job_id).whole_params()

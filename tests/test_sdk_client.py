@@ -78,7 +78,7 @@ def test_a_project_lists_its_versions_and_its_latest(client, api):
     found = client.projects.get_by_id(project["id"])
     assert [str(v.id) for v in found.versions.list()] == [newest["id"], oldest["id"]]
     assert found.versions.latest() is None
-    assert found.versions.list() == []
+    assert list(found.versions.list()) == []
 
 
 def test_an_error_carries_the_apis_problem(client, api):
@@ -184,6 +184,8 @@ def test_a_file_is_uploaded_without_the_token_and_imported(client, api, tmp_path
     imported = job.wait()
 
     assert (str(imported.id), imported.summary) == (version["id"], {"buses": 14})
+    # its size reserves no more storage than it takes, and its name lists it among the uploads
+    assert api.body("POST", "/uploads") == {"size_bytes": len(data), "file_name": "case14.m"}
     (put,) = api.sent("PUT", f"/bucket/upload/{upload_id}")
     assert put.content == data
     assert put.headers["x-goog-content-sha256"] == "UNSIGNED-PAYLOAD"

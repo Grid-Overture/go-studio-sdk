@@ -28,11 +28,11 @@ class Me:
     """ Whom a request acts for: the tenant, the user within it, and their role there.
 
         Attributes:
-            tenant_id (UUID):
-            tenant_name (None | str):
-            user_id (UUID):
-            email (None | str):
-            name (None | str):
+            tenant_id (UUID): The tenant's id
+            tenant_name (None | str): The organization's name
+            user_id (UUID): The user's id
+            email (None | str): The email the user signs in with
+            name (None | str): The user's name, when their account gives one
             role (MeRole): The role the request acts with: an editor at most for no work account
             account_kind (MeAccountKindType0 | None | Unset): work: an organization's account, as its provider says;
                 personal: anyone's; null while no sign-in has told

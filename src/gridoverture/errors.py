@@ -161,6 +161,24 @@ class ObjectNotFoundError(GridOvertureError, LookupError):
         super().__init__(f"no {' or '.join(cim_classes)} named {name!r}")
 
 
+class UnexpectedAnswerError(GridOvertureError):
+    """
+    The API answered something the SDK cannot follow, such as a page's `Link` to the next one with
+    no cursor in it, or on another host. Nothing was retried around it.
+    """
+
+
+class TooManyResultsError(GridOvertureError):
+    """
+    A list held more than the `max_items` its `list_all` was given. Raise `max_items`, or iterate
+    `list()`, which reads one page at a time.
+    """
+
+    def __init__(self, max_items: int):
+        self.max_items = max_items
+        super().__init__(f"more than {max_items} found: give list_all a larger max_items")
+
+
 class JobFailedError(GridOvertureError):
     """A job ended failed. `message` is the engine's account of why."""
 

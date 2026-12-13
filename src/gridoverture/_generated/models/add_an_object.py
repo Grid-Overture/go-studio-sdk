@@ -13,38 +13,38 @@ from typing import cast
 from typing import Literal, cast
 
 if TYPE_CHECKING:
-  from ..models.add_object_values import AddObjectValues
+  from ..models.add_an_object_values import AddAnObjectValues
 
 
 
 
 
-T = TypeVar("T", bound="AddObject")
+T = TypeVar("T", bound="AddAnObject")
 
 
 
 @_attrs_define
-class AddObject:
+class AddAnObject:
     """ Adds an object of a concrete CGMES 3.0 class, with a new mRID and its values.
 
         Attributes:
-            op (Literal['add']):
-            cim_class (str):
-            mrid (str):
-            values (AddObjectValues | Unset):
+            op (Literal['add']): `add`, which tells this edit from the others
+            cim_class (str): The concrete CGMES 3.0 class of the new object, as EnergyConsumer
+            mrid (str): The mRID of the new object, which none has yet
+            values (AddAnObjectValues | Unset): The values of its attributes, each by its CIM name
      """
 
     op: Literal['add']
     cim_class: str
     mrid: str
-    values: AddObjectValues | Unset = UNSET
+    values: AddAnObjectValues | Unset = UNSET
 
 
 
 
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.add_object_values import AddObjectValues # noqa: PLC0415
+        from ..models.add_an_object_values import AddAnObjectValues # noqa: PLC0415
         op = self.op
 
         cim_class = self.cim_class
@@ -72,7 +72,7 @@ class AddObject:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.add_object_values import AddObjectValues # noqa: PLC0415
+        from ..models.add_an_object_values import AddAnObjectValues # noqa: PLC0415
         d = dict(src_dict)
         op = cast(Literal['add'] , d.pop("op"))
         if op != 'add':
@@ -83,21 +83,21 @@ class AddObject:
         mrid = d.pop("mrid")
 
         _values = d.pop("values", UNSET)
-        values: AddObjectValues | Unset
+        values: AddAnObjectValues | Unset
         if isinstance(_values,  Unset):
             values = UNSET
         else:
-            values = AddObjectValues.from_dict(_values)
+            values = AddAnObjectValues.from_dict(_values)
 
 
 
 
-        add_object = cls(
+        add_an_object = cls(
             op=op,
             cim_class=cim_class,
             mrid=mrid,
             values=values,
         )
 
-        return add_object
+        return add_an_object
 

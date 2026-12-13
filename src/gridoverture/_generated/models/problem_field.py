@@ -20,10 +20,11 @@ T = TypeVar("T", bound="ProblemField")
 
 @_attrs_define
 class ProblemField:
-    """ 
+    """ One thing that is wrong with a request.
+
         Attributes:
             where (str): Where in the request, such as body.edits[0].op
-            problem (str):
+            problem (str): What is wrong there
      """
 
     where: str

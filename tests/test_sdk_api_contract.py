@@ -51,12 +51,12 @@ def test_the_contract_has_a_docstring_of_its_own():
 def test_a_newer_minor_of_the_same_major_works(api, client):
     newer = f"{MAJOR}.{MINOR + 3}.1"
     api.on("GET", "/projects", answer([project_body()], Gridoverture_Contract=newer))
-    assert len(client.projects.list()) == 1
+    assert len(list(client.projects.list())) == 1
 
 
 def test_a_platform_without_the_header_is_not_checked(api, client):
     api.on("GET", "/projects", answer([project_body()]))
-    assert len(client.projects.list()) == 1
+    assert len(list(client.projects.list())) == 1
 
 
 def test_another_major_fails_naming_both_contracts_and_what_to_install(api, client):
@@ -79,7 +79,7 @@ def test_an_older_major_fails_too(api, client):
     older = f"{MAJOR - 1}.9.0" if MAJOR > 0 else "-1.0.0"
     api.on("GET", "/projects", answer([], Gridoverture_Contract=older))
     if MAJOR == 0:
-        assert client.projects.list() == []  # not semver: not checked
+        assert list(client.projects.list()) == []  # not semver: not checked
     else:
         with pytest.raises(go.IncompatibleContractError):
             client.projects.list()
@@ -98,12 +98,12 @@ def test_the_contract_is_checked_before_an_error_answer_is_read(api, client):
 def test_a_platform_in_transition_names_both_majors(api, client):
     both = f"{MAJOR}.4.0, {MAJOR + 1}.0.0"
     api.on("GET", "/projects", answer([], Gridoverture_Contract=both))
-    assert client.projects.list() == []
+    assert list(client.projects.list()) == []
 
 
 def test_a_header_that_is_not_a_version_is_not_checked(api, client):
     api.on("GET", "/projects", answer([], Gridoverture_Contract="latest"))
-    assert client.projects.list() == []
+    assert list(client.projects.list()) == []
 
 
 def test_a_deprecated_route_warns_with_its_dates_and_link(api, client):

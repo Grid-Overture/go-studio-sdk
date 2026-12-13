@@ -43,12 +43,26 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
         return response_200
 
+    if response.status_code == 401:
+        response_401 = Problem.from_dict(response.json())
+
+
+
+        return response_401
+
     if response.status_code == 404:
         response_404 = Problem.from_dict(response.json())
 
 
 
         return response_404
+
+    if response.status_code == 408:
+        response_408 = Problem.from_dict(response.json())
+
+
+
+        return response_408
 
     if response.status_code == 422:
         response_422 = Problem.from_dict(response.json())
@@ -57,12 +71,40 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
         return response_422
 
+    if response.status_code == 429:
+        response_429 = Problem.from_dict(response.json())
+
+
+
+        return response_429
+
     if response.status_code == 500:
         response_500 = Problem.from_dict(response.json())
 
 
 
         return response_500
+
+    if response.status_code == 502:
+        response_502 = Problem.from_dict(response.json())
+
+
+
+        return response_502
+
+    if response.status_code == 503:
+        response_503 = Problem.from_dict(response.json())
+
+
+
+        return response_503
+
+    if response.status_code == 504:
+        response_504 = Problem.from_dict(response.json())
+
+
+
+        return response_504
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -82,13 +124,17 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 def sync_detailed(
     artifact_id: UUID,
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
 
 ) -> Response[Artifact | Problem]:
-    """ Get Artifact
+    """ Read an artifact
+
+     A stored file and a `download_url` for it, valid for 30 minutes: `GET` it with no
+    `Authorization` header. It is how a version's model, and the result and the report of a job,
+    are fetched.
 
     Args:
-        artifact_id (UUID):
+        artifact_id (UUID): The artifact's id.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -113,13 +159,17 @@ def sync_detailed(
 def sync(
     artifact_id: UUID,
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
 
 ) -> Artifact | Problem | None:
-    """ Get Artifact
+    """ Read an artifact
+
+     A stored file and a `download_url` for it, valid for 30 minutes: `GET` it with no
+    `Authorization` header. It is how a version's model, and the result and the report of a job,
+    are fetched.
 
     Args:
-        artifact_id (UUID):
+        artifact_id (UUID): The artifact's id.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -139,13 +189,17 @@ client=client,
 async def asyncio_detailed(
     artifact_id: UUID,
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
 
 ) -> Response[Artifact | Problem]:
-    """ Get Artifact
+    """ Read an artifact
+
+     A stored file and a `download_url` for it, valid for 30 minutes: `GET` it with no
+    `Authorization` header. It is how a version's model, and the result and the report of a job,
+    are fetched.
 
     Args:
-        artifact_id (UUID):
+        artifact_id (UUID): The artifact's id.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -170,13 +224,17 @@ async def asyncio_detailed(
 async def asyncio(
     artifact_id: UUID,
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
 
 ) -> Artifact | Problem | None:
-    """ Get Artifact
+    """ Read an artifact
+
+     A stored file and a `download_url` for it, valid for 30 minutes: `GET` it with no
+    `Authorization` header. It is how a version's model, and the result and the report of a job,
+    are fetched.
 
     Args:
-        artifact_id (UUID):
+        artifact_id (UUID): The artifact's id.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

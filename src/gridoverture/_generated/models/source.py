@@ -23,11 +23,12 @@ T = TypeVar("T", bound="Source")
 
 @_attrs_define
 class Source:
-    """ What a job of the Studio's work reads: a version, or an artifact (a session's snapshot).
+    """ The model a study reads: a version, or an artifact that holds one. Give one of the two.
 
         Attributes:
-            version_id (None | Unset | UUID):
-            artifact_id (None | Unset | UUID):
+            version_id (None | Unset | UUID): The version to read
+            artifact_id (None | Unset | UUID): Instead of a version, an uploaded model that is no version: a CGMES zip or a
+                file saved from the Studio
      """
 
     version_id: None | Unset | UUID = UNSET

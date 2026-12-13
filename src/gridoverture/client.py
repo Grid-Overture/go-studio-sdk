@@ -11,7 +11,7 @@ import json
 import os
 import uuid
 import zipfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -26,15 +26,15 @@ from ._generated.api.projects import (
     get_project_projects_project_id_get,
     list_projects_projects_get,
 )
+from ._generated.api.studies import (
+    export_exports_post,
+    power_flow_power_flows_post,
+    validation_validations_post,
+)
 from ._generated.api.versions import (
     create_version_projects_project_id_versions_post,
     get_version_versions_version_id_get,
     list_versions_projects_project_id_versions_get,
-)
-from ._generated.api.work import (
-    export_exports_post,
-    power_flow_power_flows_post,
-    validation_validations_post,
 )
 from ._generated.models import ExportIn, PowerFlowIn, ProjectIn, ValidationIn, VersionIn
 from ._generated.models import Job as JobBody
@@ -45,6 +45,7 @@ from .edits import Edit
 from .errors import ObjectNotFoundError, ProjectNotFoundError
 from .jobs import Job
 from .model import CimObject, is_a, objects_of
+from .pages import checked_limit, collected, paged
 from .results import ExportedFile, PowerFlowResult, ValidationResult
 from .settings import ExportFormat, ExportSettings, PowerFlowSettings, ValidationSettings
 
@@ -276,17 +277,34 @@ class Versions:
         self._api = api
         self._project_id = project_id
 
-    def list(self) -> list[Version]:
-        """The project's versions, the newest first."""
-        found = self._api.call(
-            list_versions_projects_project_id_versions_get, project_id=self._project_id
+    def list(self, limit: int | None = None) -> Iterator[Version]:
+        """
+        The project's versions, the newest first, read a page at a time as the iteration needs
+        them, every one of them however many pages they take.
+
+        Args:
+            limit: How many each page holds, 1 to 200; without it, the API's 100.
+        """
+        return paged(
+            self._api,
+            list_versions_projects_project_id_versions_get,
+            lambda body: Version(self._api, body),
+            checked_limit(limit),
+            project_id=self._project_id,
         )
-        return [Version(self._api, body) for body in found]
+
+    def list_all(self, max_items: int) -> list[Version]:
+        """
+        The project's versions in a list, the newest first.
+
+        Raises:
+            TooManyResultsError: It has more than `max_items`.
+        """
+        return collected(self.list(), max_items)
 
     def latest(self) -> Version | None:
         """The newest version; None for a project that has none yet."""
-        found = self.list()
-        return found[0] if found else None
+        return next(self.list(limit=1), None)
 
     def import_file(
         self, path: str | os.PathLike[str], format: SourceFormat | None = None
@@ -303,9 +321,9 @@ class Versions:
         source = Path(path)
         told = format_of(source, format)
         if source.is_dir():
-            artifact = self._api.upload(zipped(source), "application/zip")
+            artifact = self._api.upload(zipped(source), "application/zip", f"{source.name}.zip")
         else:
-            artifact = self._api.upload(source.read_bytes())
+            artifact = self._api.upload(source.read_bytes(), file_name=source.name)
         queued = self._api.call(
             create_version_projects_project_id_versions_post,
             project_id=self._project_id,
@@ -363,13 +381,35 @@ class Projects:
     def __init__(self, api: Api):
         self._api = api
 
-    def list(self) -> list[Project]:
-        """Every project the user sees, the latest saved first."""
-        return [Project(self._api, body) for body in self._api.call(list_projects_projects_get)]
+    def list(self, limit: int | None = None) -> Iterator[Project]:
+        """
+        Every project the user sees, the latest saved first, read a page at a time as the
+        iteration needs them. A project saved again while the pages are read moves to the first
+        page, so the pages still to come miss it.
+
+        Args:
+            limit: How many each page holds, 1 to 200; without it, the API's 100.
+        """
+        return paged(
+            self._api,
+            list_projects_projects_get,
+            lambda body: Project(self._api, body),
+            checked_limit(limit),
+        )
+
+    def list_all(self, max_items: int) -> list[Project]:
+        """
+        Every project the user sees in a list, the latest saved first.
+
+        Raises:
+            TooManyResultsError: The user sees more than `max_items`.
+        """
+        return collected(self.list(), max_items)
 
     def get(self, name: str) -> Project:
         """
-        The project of that name. Names are not unique: of several, the latest saved.
+        The project of that name. Names are not unique: of several, the latest saved. The pages
+        are read until it is found.
 
         Raises:
             ProjectNotFoundError: No project the user sees has that name.
@@ -400,9 +440,24 @@ class Jobs:
         """The job of that id; what `wait` returns follows its kind."""
         return self._job(self._api.call(get_job_jobs_job_id_get, job_id=as_uuid(job_id)))
 
-    def list(self) -> list[Job[Any]]:
-        """The jobs the user queued, the newest first, at most 50."""
-        return [self._job(body) for body in self._api.call(list_jobs_jobs_get)]
+    def list(self, limit: int | None = None) -> Iterator[Job[Any]]:
+        """
+        The jobs the user queued, the newest first, read a page at a time as the iteration needs
+        them, every one of them however many pages they take.
+
+        Args:
+            limit: How many each page holds, 1 to 200; without it, the API's 50.
+        """
+        return paged(self._api, list_jobs_jobs_get, self._job, checked_limit(limit))
+
+    def list_all(self, max_items: int) -> list[Job[Any]]:
+        """
+        The jobs the user queued in a list, the newest first.
+
+        Raises:
+            TooManyResultsError: The user queued more than `max_items`.
+        """
+        return collected(self.list(), max_items)
 
     def _job(self, body: JobBody) -> Job[Any]:
         return Job(self._api, body, builder_of(body.kind))

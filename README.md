@@ -77,15 +77,15 @@ HTTP route under it.
 
 | | In Python | Over HTTP, under `/v1` |
 |---|---|---|
-| **Projects** | `client.projects.list()`, `.get(name)`, `.get_by_id(id)`, `.create(name)` | `GET /projects`, `GET /projects/{id}`, `POST /projects` |
+| **Projects** | `client.projects.list()` (every page, as an iterator), `.list_all(max_items)`, `.get(name)`, `.get_by_id(id)`, `.create(name)` | `GET /projects`, `GET /projects/{id}`, `POST /projects` |
 | **Import a model** | `project.versions.import_file(path)`: `.raw`, `.m`, `.json`, `.veragrid`, `.cdf`, and CGMES or PowerFactory pf2xml as a zip or a folder | `POST /uploads`, `POST /uploads/{id}/complete`, `POST /projects/{id}/versions` |
-| **Versions** | `project.versions.list()`, `.latest()`, `client.get_version(id)`, `version.download(path)` | `GET /projects/{id}/versions`, `GET /versions/{id}` |
+| **Versions** | `project.versions.list()`, `.list_all(max_items)`, `.latest()`, `client.get_version(id)`, `version.download(path)` | `GET /projects/{id}/versions`, `GET /versions/{id}` |
 | **Find objects** | `version.find("EnergyConsumer", "Load 3 1")`, `version.objects("Switch")`, subclasses included | the version's CGMES file, read on your machine |
 | **Edit** | `version.edit([go.SetAttribute(...), go.AddObject(...), go.RemoveObject(...)])` makes a child version; the parent never changes | `POST /projects/{id}/versions` |
 | **Power flow** | `version.power_flow(go.PowerFlowSettings(...))`: buses, branches and violations as tables | `POST /power-flows` |
 | **Validate** | `version.validate()`: structure, consistency and physics findings | `POST /validations` |
 | **Export** | `version.export("raw")`, `"matpower"`, `"pandapower"`, `"veragrid"`, `"cgmes"`, with a report of what was kept and lost | `POST /exports`, `GET /artifacts/{id}` |
-| **Jobs** | `job.wait()`, `job.cancel()`, `client.jobs.get(id)`, `client.jobs.list()` | `GET /jobs`, `GET /jobs/{id}`, `POST /jobs/{id}/cancel` |
+| **Jobs** | `job.wait()`, `job.cancel()`, `job.whole_params()`, `client.jobs.get(id)`, `client.jobs.list()` | `GET /jobs`, `GET /jobs/{id}`, `GET /jobs/{id}/params`, `POST /jobs/{id}/cancel` |
 | **Who am I** | not wrapped yet: the user, tenant and role a token acts for | `GET /me` |
 
 Every class, argument and exception is in [the reference](docs/reference.md).

@@ -48,12 +48,19 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
         return response_401
 
-    if response.status_code == 403:
-        response_403 = Problem.from_dict(response.json())
+    if response.status_code == 408:
+        response_408 = Problem.from_dict(response.json())
 
 
 
-        return response_403
+        return response_408
+
+    if response.status_code == 429:
+        response_429 = Problem.from_dict(response.json())
+
+
+
+        return response_429
 
     if response.status_code == 500:
         response_500 = Problem.from_dict(response.json())
@@ -61,6 +68,27 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
 
         return response_500
+
+    if response.status_code == 502:
+        response_502 = Problem.from_dict(response.json())
+
+
+
+        return response_502
+
+    if response.status_code == 503:
+        response_503 = Problem.from_dict(response.json())
+
+
+
+        return response_503
+
+    if response.status_code == 504:
+        response_504 = Problem.from_dict(response.json())
+
+
+
+        return response_504
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -79,13 +107,14 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
 def sync_detailed(
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
 
 ) -> Response[Me | Problem]:
-    """ Me
+    """ Read whom the request acts for
 
-     Whom the request acts for: its tenant, the user within it, and their role. Any member may ask;
-    an account with no membership gets 403 not_a_member.
+     Whom the request acts for: its tenant, the user within it, and the role it acts with, the
+    lower of the user's and the token's scope. Any member may ask. It is the call to check a token
+    with: one that is not valid, has expired or was revoked answers 401.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -108,13 +137,14 @@ def sync_detailed(
 
 def sync(
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
 
 ) -> Me | Problem | None:
-    """ Me
+    """ Read whom the request acts for
 
-     Whom the request acts for: its tenant, the user within it, and their role. Any member may ask;
-    an account with no membership gets 403 not_a_member.
+     Whom the request acts for: its tenant, the user within it, and the role it acts with, the
+    lower of the user's and the token's scope. Any member may ask. It is the call to check a token
+    with: one that is not valid, has expired or was revoked answers 401.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -132,13 +162,14 @@ def sync(
 
 async def asyncio_detailed(
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
 
 ) -> Response[Me | Problem]:
-    """ Me
+    """ Read whom the request acts for
 
-     Whom the request acts for: its tenant, the user within it, and their role. Any member may ask;
-    an account with no membership gets 403 not_a_member.
+     Whom the request acts for: its tenant, the user within it, and the role it acts with, the
+    lower of the user's and the token's scope. Any member may ask. It is the call to check a token
+    with: one that is not valid, has expired or was revoked answers 401.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -161,13 +192,14 @@ async def asyncio_detailed(
 
 async def asyncio(
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
 
 ) -> Me | Problem | None:
-    """ Me
+    """ Read whom the request acts for
 
-     Whom the request acts for: its tenant, the user within it, and their role. Any member may ask;
-    an account with no membership gets 403 not_a_member.
+     Whom the request acts for: its tenant, the user within it, and the role it acts with, the
+    lower of the user's and the token's scope. Any member may ask. It is the call to check a token
+    with: one that is not valid, has expired or was revoked answers 401.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

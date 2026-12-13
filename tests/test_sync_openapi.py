@@ -61,3 +61,15 @@ def test_a_file_that_is_not_openapi_changes_nothing(spec_directory):
     assert (root / "spec" / "openapi.public.json").read_text() == before
     assert not (root / "spec" / "PLATFORM_REF").exists()
     assert generated == []
+
+
+def test_the_generated_client_keeps_the_job_model_whose_params_name_clashed():
+    """
+    The platform's JobParams component (what GET /jobs/{job_id}/params answers) and Job.params's
+    own inline JobParams would share a name, and the generator would drop Job: generate.py
+    renames the component first.
+    """
+    from gridoverture._generated.models import Job, JobParams, WholeJobParams
+
+    assert "omitted_params" in Job.__annotations__
+    assert JobParams is not WholeJobParams

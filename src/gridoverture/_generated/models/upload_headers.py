@@ -20,7 +20,9 @@ T = TypeVar("T", bound="UploadHeaders")
 
 @_attrs_define
 class UploadHeaders:
-    
+    """ The headers the PUT has to carry, as they are
+
+     """
 
     additional_properties: dict[str, str] = _attrs_field(init=False, factory=dict)
 

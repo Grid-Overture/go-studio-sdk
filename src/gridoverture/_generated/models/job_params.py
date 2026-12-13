@@ -20,7 +20,9 @@ T = TypeVar("T", bound="JobParams")
 
 @_attrs_define
 class JobParams:
-    
+    """ What it was asked to do, as it was queued, but its fields over 4 KiB
+
+     """
 
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 

@@ -14,9 +14,9 @@ from typing import cast
 from uuid import UUID
 
 if TYPE_CHECKING:
-  from ..models.add_object import AddObject
-  from ..models.remove_object import RemoveObject
-  from ..models.set_attribute import SetAttribute
+  from ..models.add_an_object import AddAnObject
+  from ..models.remove_an_object import RemoveAnObject
+  from ..models.set_an_attribute import SetAnAttribute
 
 
 
@@ -35,17 +35,19 @@ class VersionIn:
     given or not known.
 
         Attributes:
-            artifact_id (None | Unset | UUID):
-            format_ (None | Unset | VersionInFormatType0):
-            parent_id (None | Unset | UUID):
-            edits (list[AddObject | RemoveObject | SetAttribute] | None | Unset):
-            time_zone (None | str | Unset):
+            artifact_id (None | Unset | UUID): The artifact of the uploaded file to import; comes with `format`
+            format_ (None | Unset | VersionInFormatType0): The format of the uploaded file; `raw` is PSS/E's, and `cdf` the
+                IEEE Common Data Format
+            parent_id (None | Unset | UUID): The version of this project to edit; comes with `edits`
+            edits (list[AddAnObject | RemoveAnObject | SetAnAttribute] | None | Unset): The changes to `parent_id`, applied
+                in order; at least one, holding 500,000 values at most, a list value counting one per item besides itself
+            time_zone (None | str | Unset): The IANA time zone the conversion report is dated in; UTC when left out
      """
 
     artifact_id: None | Unset | UUID = UNSET
     format_: None | Unset | VersionInFormatType0 = UNSET
     parent_id: None | Unset | UUID = UNSET
-    edits: list[AddObject | RemoveObject | SetAttribute] | None | Unset = UNSET
+    edits: list[AddAnObject | RemoveAnObject | SetAnAttribute] | None | Unset = UNSET
     time_zone: None | str | Unset = UNSET
 
 
@@ -53,9 +55,9 @@ class VersionIn:
 
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.add_object import AddObject # noqa: PLC0415
-        from ..models.remove_object import RemoveObject # noqa: PLC0415
-        from ..models.set_attribute import SetAttribute # noqa: PLC0415
+        from ..models.add_an_object import AddAnObject # noqa: PLC0415
+        from ..models.remove_an_object import RemoveAnObject # noqa: PLC0415
+        from ..models.set_an_attribute import SetAnAttribute # noqa: PLC0415
         artifact_id: None | str | Unset
         if isinstance(self.artifact_id, Unset):
             artifact_id = UNSET
@@ -87,9 +89,9 @@ class VersionIn:
             edits = []
             for edits_type_0_item_data in self.edits:
                 edits_type_0_item: dict[str, Any]
-                if isinstance(edits_type_0_item_data, SetAttribute):
+                if isinstance(edits_type_0_item_data, SetAnAttribute):
                     edits_type_0_item = edits_type_0_item_data.to_dict()
-                elif isinstance(edits_type_0_item_data, AddObject):
+                elif isinstance(edits_type_0_item_data, AddAnObject):
                     edits_type_0_item = edits_type_0_item_data.to_dict()
                 else:
                     edits_type_0_item = edits_type_0_item_data.to_dict()
@@ -128,9 +130,9 @@ class VersionIn:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.add_object import AddObject # noqa: PLC0415
-        from ..models.remove_object import RemoveObject # noqa: PLC0415
-        from ..models.set_attribute import SetAttribute # noqa: PLC0415
+        from ..models.add_an_object import AddAnObject # noqa: PLC0415
+        from ..models.remove_an_object import RemoveAnObject # noqa: PLC0415
+        from ..models.set_an_attribute import SetAnAttribute # noqa: PLC0415
         d = dict(src_dict)
         def _parse_artifact_id(data: object) -> None | Unset | UUID:
             if data is None:
@@ -192,7 +194,7 @@ class VersionIn:
         parent_id = _parse_parent_id(d.pop("parent_id", UNSET))
 
 
-        def _parse_edits(data: object) -> list[AddObject | RemoveObject | SetAttribute] | None | Unset:
+        def _parse_edits(data: object) -> list[AddAnObject | RemoveAnObject | SetAnAttribute] | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -203,11 +205,11 @@ class VersionIn:
                 edits_type_0 = []
                 _edits_type_0 = data
                 for edits_type_0_item_data in (_edits_type_0):
-                    def _parse_edits_type_0_item(data: object) -> AddObject | RemoveObject | SetAttribute:
+                    def _parse_edits_type_0_item(data: object) -> AddAnObject | RemoveAnObject | SetAnAttribute:
                         try:
                             if not isinstance(data, dict):
                                 raise TypeError()
-                            edits_type_0_item_type_0 = SetAttribute.from_dict(data)
+                            edits_type_0_item_type_0 = SetAnAttribute.from_dict(data)
 
 
 
@@ -217,7 +219,7 @@ class VersionIn:
                         try:
                             if not isinstance(data, dict):
                                 raise TypeError()
-                            edits_type_0_item_type_1 = AddObject.from_dict(data)
+                            edits_type_0_item_type_1 = AddAnObject.from_dict(data)
 
 
 
@@ -226,7 +228,7 @@ class VersionIn:
                             pass
                         if not isinstance(data, dict):
                             raise TypeError()
-                        edits_type_0_item_type_2 = RemoveObject.from_dict(data)
+                        edits_type_0_item_type_2 = RemoveAnObject.from_dict(data)
 
 
 
@@ -239,7 +241,7 @@ class VersionIn:
                 return edits_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[AddObject | RemoveObject | SetAttribute] | None | Unset, data)
+            return cast(list[AddAnObject | RemoveAnObject | SetAnAttribute] | None | Unset, data)
 
         edits = _parse_edits(d.pop("edits", UNSET))
 

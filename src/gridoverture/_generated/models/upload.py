@@ -28,10 +28,10 @@ class Upload:
     """ Where to upload one file: a PUT of it to `url`, with `headers`, before `expires_at`.
 
         Attributes:
-            upload_id (UUID):
-            url (str):
-            headers (UploadHeaders):
-            expires_at (datetime.datetime):
+            upload_id (UUID): The upload's id, to complete it with
+            url (str): The signed URL to PUT the file's bytes to
+            headers (UploadHeaders): The headers the PUT has to carry, as they are
+            expires_at (datetime.datetime): When `url` stops taking the file
      """
 
     upload_id: UUID

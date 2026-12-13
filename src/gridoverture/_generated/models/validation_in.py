@@ -27,14 +27,17 @@ T = TypeVar("T", bound="ValidationIn")
 
 @_attrs_define
 class ValidationIn:
-    """ A validation at the levels asked, worded by where the model's solution comes from.
+    """ A validation of a model at the levels asked.
 
         Attributes:
-            source (Source): What a job of the Studio's work reads: a version, or an artifact (a session's snapshot).
-            levels (list[ValidationInLevelsItem]):
-            state (None | Unset | ValidationInStateType0):
-            origin (None | Unset | ValidationInOriginType0):
-            touched (list[str] | Unset):
+            source (Source): The model a study reads: a version, or an artifact that holds one. Give one of the two.
+            levels (list[ValidationInLevelsItem]): What to check: `structure`, the CGMES files against ENTSO-E's SHACL
+                shapes; `consistency`, how the model's data agree with each other; `physics`, the residual of the model's own
+                solution
+            state (None | Unset | ValidationInStateType0): Where the solution the model holds comes from, which words the
+                physics findings; the Studio tells it of a session, and a version needs none
+            origin (None | Unset | ValidationInOriginType0): Where that solution came from before the session edited it
+            touched (list[str] | Unset): The mRIDs of the objects a session edited, for its findings to tell
      """
 
     source: Source
