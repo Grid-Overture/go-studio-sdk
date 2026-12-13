@@ -65,7 +65,7 @@ class Projects:
     def list_all(self, max_items: int) -> list[Project]  # TooManyResultsError past max_items
     def get(self, name: str) -> Project        # by name; ProjectNotFoundError when none has it
     def get_by_id(self, project_id: str | uuid.UUID) -> Project
-    def create(self, name: str) -> Project
+    def create(self, name: str, *, idempotency_key: str | None = None) -> Project
 ```
 
 Names are not unique. When several projects the user sees share a name, `get` returns the first in
@@ -96,7 +96,7 @@ class Versions:
     def list(self, limit: int | None = None) -> Iterator[Version]   # newest first
     def list_all(self, max_items: int) -> list[Version]
     def latest(self) -> Version | None         # None for a project with no version yet; one row read
-    def import_file(self, path: str | os.PathLike, format: SourceFormat | None = None) -> Job[Version]
+    def import_file(self, path: str | os.PathLike, format: SourceFormat | None = None, *, idempotency_key: str | None = None) -> Job[Version]
 ```
 
 `import_file` uploads the file through a signed URL (the upload flow stays inside the SDK) and
@@ -116,10 +116,10 @@ class Version:
     summary: dict[str, Any]          # what a list shows of it, its bus count for one
     file: StoredFile                 # its CGMES zip (or .gostudio for a Studio save)
 
-    def edit(self, edits: Sequence[Edit]) -> Job[Version]
-    def power_flow(self, settings: PowerFlowSettings | None = None) -> Job[PowerFlowResult]
-    def validate(self, settings: ValidationSettings | None = None) -> Job[ValidationResult]
-    def export(self, settings: ExportSettings | ExportFormat) -> Job[ExportedFile]
+    def edit(self, edits: Sequence[Edit], *, idempotency_key: str | None = None) -> Job[Version]
+    def power_flow(self, settings: PowerFlowSettings | None = None, *, idempotency_key: str | None = None) -> Job[PowerFlowResult]
+    def validate(self, settings: ValidationSettings | None = None, *, idempotency_key: str | None = None) -> Job[ValidationResult]
+    def export(self, settings: ExportSettings | ExportFormat, *, idempotency_key: str | None = None) -> Job[ExportedFile]
     def download(self, path: str | os.PathLike) -> pathlib.Path   # its file, written to path
     def objects(self, cim_class: str | Sequence[str] | None = None, *, name: str | None = None, exact: bool = False) -> list[CimObject]
     def find(self, cim_class: str | Sequence[str], name: str, *, exact: bool = False) -> CimObject
@@ -311,6 +311,7 @@ GridOvertureError
 │   ├── NotFoundError          404 (also a LookupError)
 │   ├── ConflictError          409
 │   ├── InvalidRequestError    422
+│   │   └── IdempotencyKeyReusedError  the Idempotency-Key came with another request; key
 │   ├── RateLimitedError       429, too many requests in a minute
 │   └── ServerError            5xx
 ├── IncompatibleContractError  the platform speaks another major of the API contract
@@ -333,6 +334,19 @@ text as `detail` and the `X-Request-ID` header, when present, as `request_id`.
 
 A network failure (no connection, a timeout of one request) is httpx2's own
 `httpx2.TransportError`.
+
+**Retries and Idempotency-Key.** Every call that makes something (`import_file`, `edit`,
+`power_flow`, `validate`, `export`, `projects.create`) sends an `Idempotency-Key` (API contract
+1.1.0): a fresh one each call, or the `idempotency_key` it is given, 1 to 100 of
+`A-Z a-z 0-9 . _ -` (`ValueError` otherwise, before any request). After a transport error or a
+`502`, `503` or `504`, the request is sent once more, half a second later, with the same key:
+within 24 hours the API answers a repeat with what the first request made, so a lost answer never
+queues a second job. A second failure raises. Any other error answer is never retried. The same
+key with another request raises `IdempotencyKeyReusedError`. `import_file` makes two things, an
+upload and a version, and a key names one: its key (1 to 92 characters) is sent as
+`<key>.upload` and `<key>.version`; the upload's bytes are sent again once after a transport
+error. Pass your own key to make a script's retry safe across runs: the same key, the same job.
+Lists and reads are not retried.
 
 ## The API contract
 

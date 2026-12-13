@@ -69,6 +69,16 @@ class InvalidRequestError(ApiError):
     """422: the request is not valid, or cannot be done as it is. `errors` says where, if known."""
 
 
+class IdempotencyKeyReusedError(InvalidRequestError):
+    """
+    422 `idempotency_key_reused`: the Idempotency-Key came with another request before, within
+    the API's 24 hours. `key` is the key. Give each thing you mean to make a key of its own; the
+    same key is only for sending the same request again.
+    """
+
+    key: str | None = None
+
+
 class AuthenticationError(ApiError):
     """
     401: the request carries no valid token, or its sign-in is too old (`code` sign_in_required or
@@ -111,6 +121,10 @@ ERRORS = {
 }
 
 
+# Refusals with an exception of their own, by the API's code.
+CODES = {"idempotency_key_reused": IdempotencyKeyReusedError}
+
+
 def error_from(status: int, content: bytes, headers: Mapping[str, str]) -> ApiError:
     """
     The ApiError of an error answer. An answer that is not problem+json, from a proxy for one,
@@ -127,6 +141,9 @@ def error_from(status: int, content: bytes, headers: Mapping[str, str]) -> ApiEr
         return error_class(
             status, text or f"HTTP {status}", text or f"HTTP {status}", request_id=request_id
         )
+    code = body["code"] if isinstance(body.get("code"), str) else None
+    if status < 500 and code in CODES:
+        error_class = CODES[code]
     fields = [
         ProblemField(str(item.get("where", "")), str(item.get("problem", "")))
         for item in body.get("errors") or ()
@@ -140,7 +157,7 @@ def error_from(status: int, content: bytes, headers: Mapping[str, str]) -> ApiEr
         instance=body.get("instance"),
         request_id=body.get("request_id") or request_id,
         errors=fields,
-        code=body["code"] if isinstance(body.get("code"), str) else None,
+        code=code,
     )
 
 

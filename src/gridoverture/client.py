@@ -19,7 +19,7 @@ from typing import Any, Literal, get_args
 
 import httpx2
 
-from ._api import Api
+from ._api import Api, checked_key
 from ._generated.api.jobs import get_job_jobs_job_id_get, list_jobs_jobs_get
 from ._generated.api.projects import (
     create_project_projects_post,
@@ -208,50 +208,80 @@ class Version:
     def _source(self) -> dict[str, str]:
         return {"version_id": str(self.id)}
 
-    def edit(self, edits: Sequence[Edit]) -> Job[Version]:
+    def edit(self, edits: Sequence[Edit], *, idempotency_key: str | None = None) -> Job[Version]:
         """
         Queue the edits as a new version, a child of this one, which does not change.
 
         Args:
             edits: SetAttribute, AddObject and RemoveObject, at least one, applied in order.
+            idempotency_key: The request's Idempotency-Key, 1 to 100 of A-Z a-z 0-9 . _ -;
+                without it, a fresh one. Sent again with the same request within 24 hours, it
+                answers the job the first one queued and queues no other.
         """
         if not edits:
             raise ValueError("an edit needs at least one edit")
+        key = checked_key(idempotency_key)
         body = {"parent_id": str(self.id), "edits": [edit._body() for edit in edits]}
-        return self._queue_version(body)
-
-    def _queue_version(self, body: dict[str, Any]) -> Job[Version]:
-        queued = self._api.call(
+        queued = self._api.make(
             create_version_projects_project_id_versions_post,
+            key,
             project_id=self.project_id,
             body=VersionIn.from_dict(body),
         )
         return Job(self._api, queued, built_version)
 
-    def power_flow(self, settings: PowerFlowSettings | None = None) -> Job[PowerFlowResult]:
-        """Queue a power flow of this version, with `settings` or the default ones."""
+    def power_flow(
+        self, settings: PowerFlowSettings | None = None, *, idempotency_key: str | None = None
+    ) -> Job[PowerFlowResult]:
+        """
+        Queue a power flow of this version, with `settings` or the default ones.
+
+        Args:
+            settings: The power flow's settings; without them, the default ones.
+            idempotency_key: The request's Idempotency-Key, 1 to 100 of A-Z a-z 0-9 . _ -;
+                without it, a fresh one. Sent again with the same request within 24 hours, it
+                answers the job the first one queued and queues no other.
+        """
+        key = checked_key(idempotency_key)
         body = {"source": self._source(), **(settings or PowerFlowSettings())._body()}
-        queued = self._api.call(power_flow_power_flows_post, body=PowerFlowIn.from_dict(body))
+        queued = self._api.make(power_flow_power_flows_post, key, body=PowerFlowIn.from_dict(body))
         return Job(self._api, queued, built_power_flow)
 
-    def validate(self, settings: ValidationSettings | None = None) -> Job[ValidationResult]:
-        """Queue a validation of this version, at every level unless `settings` says which."""
+    def validate(
+        self, settings: ValidationSettings | None = None, *, idempotency_key: str | None = None
+    ) -> Job[ValidationResult]:
+        """
+        Queue a validation of this version, at every level unless `settings` says which.
+
+        Args:
+            settings: The levels to check; without them, every level.
+            idempotency_key: The request's Idempotency-Key, 1 to 100 of A-Z a-z 0-9 . _ -;
+                without it, a fresh one. Sent again with the same request within 24 hours, it
+                answers the job the first one queued and queues no other.
+        """
+        key = checked_key(idempotency_key)
         body = {"source": self._source(), **(settings or ValidationSettings())._body()}
-        queued = self._api.call(validation_validations_post, body=ValidationIn.from_dict(body))
+        queued = self._api.make(validation_validations_post, key, body=ValidationIn.from_dict(body))
         return Job(self._api, queued, built_validation)
 
-    def export(self, settings: ExportSettings | ExportFormat) -> Job[ExportedFile]:
+    def export(
+        self, settings: ExportSettings | ExportFormat, *, idempotency_key: str | None = None
+    ) -> Job[ExportedFile]:
         """
         Queue an export of this version to a file.
 
         Args:
             settings: An ExportSettings, or only its format: "raw", "matpower", "veragrid",
                 "pandapower" or "cgmes".
+            idempotency_key: The request's Idempotency-Key, 1 to 100 of A-Z a-z 0-9 . _ -;
+                without it, a fresh one. Sent again with the same request within 24 hours, it
+                answers the job the first one queued and queues no other.
         """
         if isinstance(settings, str):
             settings = ExportSettings(settings)
+        key = checked_key(idempotency_key)
         body = {"source": self._source(), **settings._body()}
-        queued = self._api.call(export_exports_post, body=ExportIn.from_dict(body))
+        queued = self._api.make(export_exports_post, key, body=ExportIn.from_dict(body))
         return Job(self._api, queued, built_export)
 
     def download(self, path: str | os.PathLike[str]) -> Path:
@@ -307,7 +337,11 @@ class Versions:
         return next(self.list(limit=1), None)
 
     def import_file(
-        self, path: str | os.PathLike[str], format: SourceFormat | None = None
+        self,
+        path: str | os.PathLike[str],
+        format: SourceFormat | None = None,
+        *,
+        idempotency_key: str | None = None,
     ) -> Job[Version]:
         """
         Upload a model file and queue its import as a new version, a CGMES 3.0 model.
@@ -317,15 +351,26 @@ class Versions:
             format: "raw", "matpower", "veragrid", "pandapower", "cgmes", "pf2xml" or "cdf".
                 Without it, the suffix tells: .raw, .m, .veragrid, .json (pandapower) and .cdf.
                 A .zip or a folder needs it.
+            idempotency_key: A key of 1 to 92 of A-Z a-z 0-9 . _ -, for the whole import: its
+                upload is asked for with `<key>.upload` and the import queued with
+                `<key>.version`, since a key names one thing. Without it, fresh ones. Sent again
+                within 24 hours, the import answers the job the first one queued.
         """
         source = Path(path)
         told = format_of(source, format)
+        # ".version" is the longer suffix: the key and it fit the API's 100 characters
+        key = checked_key(idempotency_key, longest=100 - len(".version"))
         if source.is_dir():
-            artifact = self._api.upload(zipped(source), "application/zip", f"{source.name}.zip")
+            artifact = self._api.upload(
+                zipped(source), "application/zip", f"{source.name}.zip", key=f"{key}.upload"
+            )
         else:
-            artifact = self._api.upload(source.read_bytes(), file_name=source.name)
-        queued = self._api.call(
+            artifact = self._api.upload(
+                source.read_bytes(), file_name=source.name, key=f"{key}.upload"
+            )
+        queued = self._api.make(
             create_version_projects_project_id_versions_post,
+            f"{key}.version",
             project_id=self._project_id,
             body=VersionIn.from_dict({"artifact_id": str(artifact.id), "format": told}),
         )
@@ -424,9 +469,18 @@ class Projects:
         body = self._api.call(get_project_projects_project_id_get, project_id=as_uuid(project_id))
         return Project(self._api, body)
 
-    def create(self, name: str) -> Project:
-        """Make a project, with no version yet."""
-        body = self._api.call(create_project_projects_post, body=ProjectIn(name=name))
+    def create(self, name: str, *, idempotency_key: str | None = None) -> Project:
+        """
+        Make a project, with no version yet.
+
+        Args:
+            name: Its name, which need not be unique.
+            idempotency_key: The request's Idempotency-Key, 1 to 100 of A-Z a-z 0-9 . _ -;
+                without it, a fresh one. Sent again with the same name within 24 hours, it
+                answers the project the first one made and makes no other.
+        """
+        key = checked_key(idempotency_key)
+        body = self._api.make(create_project_projects_post, key, body=ProjectIn(name=name))
         return Project(self._api, body)
 
 
