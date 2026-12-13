@@ -31,6 +31,11 @@ Implements API contract 1.1.0, from the platform's public API at
 - `Job.omitted_params`, the fields of `params` left out for their size, and `Job.whole_params()`,
   every field, from `GET /jobs/{job_id}/params`.
 - `UnexpectedAnswerError`, for a page's `Link` the SDK cannot follow, and `TooManyResultsError`.
+- Every call that makes something (`import_file`, `edit`, `power_flow`, `validate`, `export`,
+  `projects.create`) sends an `Idempotency-Key`, fresh each call or the `idempotency_key` given,
+  and is retried once with the same key after a transport error or a 502, 503 or 504, so a lost
+  answer never queues a second job. A key reused with another request raises
+  `IdempotencyKeyReusedError`. Needs API contract 1.1.0, which this release implements.
 
 ### Fixed
 
