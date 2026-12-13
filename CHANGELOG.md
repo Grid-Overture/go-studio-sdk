@@ -6,13 +6,15 @@ follow [semantic versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
 Implements API contract 1.1.0, from the platform's public API at
 `2d6d8442436aab7b6ab10bee777cc713084f2f7a` (GO-918).
 
 ### What changes for you
 
-- `client.projects.list()`, `project.versions.list()` and `client.jobs.list()` return an
-  **iterator**, no longer a list, over **every** row: they follow the API's pages, where before
+- **Breaking:** `client.projects.list()`, `project.versions.list()` and `client.jobs.list()` return
+  an **iterator**, no longer a list, over **every** row: they follow the API's pages, where before
   they returned the first page only (100 projects or versions, 50 jobs). `len()` and indexing no
   longer work on what they return: use `list_all(max_items=N)`, which returns a list and raises
   `TooManyResultsError` past `N`, or `list(...)` around the iterator.
@@ -90,6 +92,7 @@ The first release on its own repository.
 - The low-level client generated from the vendored `spec/openapi.public.json`, with
   `scripts/sync_openapi.py` and the `sync-openapi` workflow to take a newer one.
 
-[Unreleased]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Grid-Overture/gridoverture-sdk/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Grid-Overture/gridoverture-sdk/releases/tag/v0.1.0

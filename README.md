@@ -38,7 +38,7 @@ and attributes are typed, and results come out as tables that turn into pandas D
 **1. Install** it, on Python 3.11 or later. The `pandas` extra adds `to_pandas()`.
 
 ```bash
-pip install "gridoverture[pandas] @ git+https://github.com/Grid-Overture/gridoverture-sdk@v0.2.0"
+pip install "gridoverture[pandas] @ git+https://github.com/Grid-Overture/gridoverture-sdk@v0.3.0"
 ```
 
 **2. Get a personal access token.** Sign in to the Grid Overture Studio, open the account menu,
@@ -167,10 +167,11 @@ API, and [the changelog](CHANGELOG.md) says how.
 
 | SDK | API contract | Works with |
 |---|---|---|
+| v0.3.0 | 1.1 or later in 1.x | a platform that speaks contract 1.1: paged lists, `Idempotency-Key`, a job's whole params |
 | v0.2.0 | 1.x | a platform that speaks contract 1, its `/v1` routes |
 | v0.1.0 | none | a platform from before the contract; later ones answer its unversioned routes as deprecated aliases until their sunset, 2027-05-25 |
 
-Pin a tag in what you install (`@v0.2.0`), not a branch.
+Pin a tag in what you install (`@v0.3.0`), not a branch.
 
 ## Contributing
 
