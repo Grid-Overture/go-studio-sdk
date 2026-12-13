@@ -314,6 +314,8 @@ GridOvertureError
 │   ├── RateLimitedError       429, too many requests in a minute
 │   └── ServerError            5xx
 ├── IncompatibleContractError  the platform speaks another major of the API contract
+├── UnexpectedAnswerError      an answer the SDK cannot follow, such as a page's Link with no cursor
+├── TooManyResultsError        list_all found more than its max_items
 ├── ProjectNotFoundError       Projects.get found no project of that name (also a LookupError)
 ├── ObjectNotFoundError        Version.find found no object of that class and name (also a LookupError)
 ├── JobFailedError             job_id, kind, message
