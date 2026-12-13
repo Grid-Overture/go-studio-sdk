@@ -95,11 +95,15 @@ class StoredFile:
     """A stored file, known by its hash: a version's model, for one."""
 
     id: uuid.UUID
+    """The stored file's id."""
     sha256: str
+    """The SHA-256 of its bytes, in hex: the same bytes are stored once."""
     kind: str
     """Who made it: "cgmes" for a job's CGMES zip, "studio-project" for a Studio save."""
     media_type: str
+    """Its media type, such as `application/zip`."""
     size_bytes: int
+    """Its size in bytes."""
 
 
 class Version:
