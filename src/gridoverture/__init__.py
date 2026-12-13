@@ -32,6 +32,8 @@ from .errors import (
     ProjectNotFoundError,
     RateLimitedError,
     ServerError,
+    TooManyResultsError,
+    UnexpectedAnswerError,
 )
 from .jobs import Job
 from .model import CimObject
@@ -78,6 +80,8 @@ __all__ = [
     "SourceFormat",
     "StoredFile",
     "Table",
+    "TooManyResultsError",
+    "UnexpectedAnswerError",
     "ValidationResult",
     "ValidationSettings",
     "Version",

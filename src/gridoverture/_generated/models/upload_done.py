@@ -21,10 +21,12 @@ T = TypeVar("T", bound="UploadDone")
 
 @_attrs_define
 class UploadDone:
-    """ 
+    """ What was uploaded: the hash that proves it arrived whole, and what kind of file it is.
+
         Attributes:
-            sha256 (str): SHA-256 of the uploaded bytes
-            media_type (str | Unset):  Default: 'application/octet-stream'.
+            sha256 (str): The SHA-256 of the bytes sent, as 64 lower-case hexadecimal digits
+            media_type (str | Unset): The file's media type, as `application/zip` for a zip Default: 'application/octet-
+                stream'.
      """
 
     sha256: str

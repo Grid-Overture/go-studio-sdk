@@ -61,7 +61,8 @@ Client(
 
 ```python
 class Projects:
-    def list(self) -> list[Project]            # the API's order: the latest saved first
+    def list(self, limit: int | None = None) -> Iterator[Project]   # the latest saved first
+    def list_all(self, max_items: int) -> list[Project]  # TooManyResultsError past max_items
     def get(self, name: str) -> Project        # by name; ProjectNotFoundError when none has it
     def get_by_id(self, project_id: str | uuid.UUID) -> Project
     def create(self, name: str) -> Project
@@ -69,6 +70,17 @@ class Projects:
 
 Names are not unique. When several projects the user sees share a name, `get` returns the first in
 the API's order, the latest saved.
+
+**Lists come a page at a time.** `list()` on projects, versions and jobs returns an iterator over
+every row, however many pages they take. It reads the first page when it is called, so a refusal
+raises there, and each next page only when the iteration reaches it, following the answer's
+`Link: <?limit=N&before=CURSOR>; rel="next"` until a page comes without one. `limit` is how many a
+page holds, 1 to 200 (`ValueError` otherwise); without it, the API's own: 100 projects or versions,
+50 jobs. An error on a later page raises there, after the rows already given. A `Link` the SDK
+cannot follow (no cursor, or on another host or path) raises `UnexpectedAnswerError`. `list_all`
+collects them into a list, at most `max_items`, which it needs: past it, `TooManyResultsError`,
+never a list cut short. While the pages are read, a project saved again moves to the first page,
+so the pages still to come miss it.
 
 ```python
 class Project:
@@ -81,8 +93,9 @@ class Project:
     versions: Versions
 
 class Versions:
-    def list(self) -> list[Version]            # newest first
-    def latest(self) -> Version | None         # None for a project with no version yet
+    def list(self, limit: int | None = None) -> Iterator[Version]   # newest first
+    def list_all(self, max_items: int) -> list[Version]
+    def latest(self) -> Version | None         # None for a project with no version yet; one row read
     def import_file(self, path: str | os.PathLike, format: SourceFormat | None = None) -> Job[Version]
 ```
 
@@ -207,16 +220,19 @@ class Job(Generic[T]):
     status: str                # "pending", "running", "done", "failed" or "cancelled", as last read
     progress: str | None       # the stage it is at: waiting, starting, reading, running, storing
     error: str | None          # the engine's message, for a failed job
-    params: dict[str, Any]     # what it was asked to do, as the API keeps it
+    params: dict[str, Any]     # what it was asked to do, without its fields over 4 KiB
+    omitted_params: dict[str, dict[str, int | None]]  # those left out: {field: {items, size_bytes}}
     done: bool                 # status is done, failed or cancelled, as last read
 
+    def whole_params(self) -> dict[str, Any]   # params with every field; NotFoundError when not seen
     def refresh(self) -> Job[T]                # reads the job again; returns itself
     def wait(self, timeout: float | None = None, poll_interval: float = 0.5) -> T
     def cancel(self) -> None
 
 class Jobs:
     def get(self, job_id: str | uuid.UUID) -> Job[Any]   # T chosen by its kind
-    def list(self) -> list[Job[Any]]                     # the user's, newest first, at most 50
+    def list(self, limit: int | None = None) -> Iterator[Job[Any]]  # the user's, newest first
+    def list_all(self, max_items: int) -> list[Job[Any]]
 ```
 
 - `wait` polls the job, starting at `poll_interval` seconds and doubling up to 5 seconds, until it

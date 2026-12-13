@@ -20,9 +20,10 @@ T = TypeVar("T", bound="ProjectIn")
 
 @_attrs_define
 class ProjectIn:
-    """ 
+    """ A new project.
+
         Attributes:
-            name (str):
+            name (str): What to call it, in 1 to 200 characters
      """
 
     name: str

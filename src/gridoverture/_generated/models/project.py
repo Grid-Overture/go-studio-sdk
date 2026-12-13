@@ -29,13 +29,13 @@ class Project:
     and the ones the tenant's other users share.
 
         Attributes:
-            id (UUID):
-            name (str):
-            created_at (datetime.datetime):
+            id (UUID): The project's id
+            name (str): What it is called
+            created_at (datetime.datetime): When it was created
             mine (bool): Whether the user made it; only then may they change it
             shared (bool): Whether the tenant's other users see it
-            version_count (int):
-            latest_version (None | Version):
+            version_count (int): How many versions it has
+            latest_version (None | Version): Its newest version; null while it has none
      """
 
     id: UUID

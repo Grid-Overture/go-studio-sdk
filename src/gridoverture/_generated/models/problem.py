@@ -27,15 +27,19 @@ class Problem:
     """ An error, as RFC 9457 describes it, with the id of the request that met it.
 
         Attributes:
-            type_ (str):
-            title (str):
-            status (int):
-            detail (str):
-            instance (str):
-            request_id (str):
+            type_ (str): Always `about:blank`: the status says what kind of error
+            title (str): The name of the HTTP status, as Not Found
+            status (int): The HTTP status, the same as the response's
+            detail (str): What went wrong with this request
+            instance (str): The path that was asked
+            request_id (str): The request's id, also in the `X-Request-ID` header: quote it in a report
             code (None | str | Unset): Why the caller was refused: sign_in_required, sign_in_again, not_a_member,
-                needs_role, second_factor_required or identity_unavailable
-            errors (list[ProblemField] | None | Unset): Each problem of a request that is not valid
+                needs_role, second_factor_required, token_needs_sign_in, consent_needs_sign_in, identity_unavailable or
+                too_many_requests; internal for a fault of the platform's own, a 500; or, in an error the public gateway answers
+                by itself, body_too_slow, body_too_large, unavailable or timeout
+            errors (list[ProblemField] | None | Unset): The problems of a request that is not valid, the first 50 found; a
+                list stops at its first wrong item
+            omitted_errors (int | None | Unset): How many problems more there were than `errors` lists
      """
 
     type_: str
@@ -46,6 +50,7 @@ class Problem:
     request_id: str
     code: None | str | Unset = UNSET
     errors: list[ProblemField] | None | Unset = UNSET
+    omitted_errors: int | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
 
@@ -85,6 +90,12 @@ class Problem:
         else:
             errors = self.errors
 
+        omitted_errors: int | None | Unset
+        if isinstance(self.omitted_errors, Unset):
+            omitted_errors = UNSET
+        else:
+            omitted_errors = self.omitted_errors
+
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -100,6 +111,8 @@ class Problem:
             field_dict["code"] = code
         if errors is not UNSET:
             field_dict["errors"] = errors
+        if omitted_errors is not UNSET:
+            field_dict["omitted_errors"] = omitted_errors
 
         return field_dict
 
@@ -156,6 +169,16 @@ class Problem:
         errors = _parse_errors(d.pop("errors", UNSET))
 
 
+        def _parse_omitted_errors(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        omitted_errors = _parse_omitted_errors(d.pop("omitted_errors", UNSET))
+
+
         problem = cls(
             type_=type_,
             title=title,
@@ -165,6 +188,7 @@ class Problem:
             request_id=request_id,
             code=code,
             errors=errors,
+            omitted_errors=omitted_errors,
         )
 
 

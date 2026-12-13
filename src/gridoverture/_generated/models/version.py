@@ -33,14 +33,15 @@ class Version:
     Studio save, and that job has its conversion's result and report.
 
         Attributes:
-            id (UUID):
-            project_id (UUID):
-            parent_id (None | UUID):
-            job_id (None | UUID):
-            summary (VersionSummary): What a list shows of it, its bus count for one
+            id (UUID): The version's id
+            project_id (UUID): The project it belongs to
+            parent_id (None | UUID): The version it was made from; null for an import
+            job_id (None | UUID): The job that made it; null for one saved in the Studio
+            summary (VersionSummary): What a list shows of it, its bus count for one. A list carries it whole up to 4,000
+                characters of JSON and empty beyond; the version itself always whole
             file (StoredFile): A stored file, known by its hash.
             previews (VersionPreviews): The artifact of a picture of its diagram, by theme
-            created_at (datetime.datetime):
+            created_at (datetime.datetime): When it was made
      """
 
     id: UUID

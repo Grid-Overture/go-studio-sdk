@@ -6,6 +6,32 @@ follow [semantic versioning](https://semver.org).
 
 ## [Unreleased]
 
+Implements API contract 1.1.0, from the platform's public API at
+`2d6d8442436aab7b6ab10bee777cc713084f2f7a` (GO-918).
+
+### What changes for you
+
+- `client.projects.list()`, `project.versions.list()` and `client.jobs.list()` return an
+  **iterator**, no longer a list, over **every** row: they follow the API's pages, where before
+  they returned the first page only (100 projects or versions, 50 jobs). `len()` and indexing no
+  longer work on what they return: use `list_all(max_items=N)`, which returns a list and raises
+  `TooManyResultsError` past `N`, or `list(...)` around the iterator.
+
+### Changed
+
+- The lists follow `Link rel="next"` a page at a time, and take `limit`, the rows per page, 1 to
+  200. The first page is read at the call; the next ones as the iteration reaches them.
+- `versions.latest()` reads one row; `projects.get(name)` stops at the first page that has it.
+- An upload sends its size and its file's name, so it reserves no more of the storage budget than
+  the file takes.
+
+### Added
+
+- `list_all(max_items)` on projects, versions and jobs.
+- `Job.omitted_params`, the fields of `params` left out for their size, and `Job.whole_params()`,
+  every field, from `GET /jobs/{job_id}/params`.
+- `UnexpectedAnswerError`, for a page's `Link` the SDK cannot follow, and `TooManyResultsError`.
+
 ### Fixed
 
 - `go.CONTRACT` has a docstring of its own, which documentation tools and editors show. Its

@@ -16,19 +16,20 @@ from typing import Literal, cast
 
 
 
-T = TypeVar("T", bound="SetAttribute")
+T = TypeVar("T", bound="SetAnAttribute")
 
 
 
 @_attrs_define
-class SetAttribute:
+class SetAnAttribute:
     """ Sets one attribute of an object; null removes its value. A reference takes an mRID.
 
         Attributes:
-            op (Literal['set']):
-            mrid (str):
+            op (Literal['set']): `set`, which tells this edit from the others
+            mrid (str): The mRID of the object it acts on
             attribute (str): The class that declares the attribute and its name, as EnergyConsumer.p
-            value (bool | float | int | list[bool | float | int | str] | None | str):
+            value (bool | float | int | list[bool | float | int | str] | None | str): The new value; null removes it, and a
+                reference is an mRID
      """
 
     op: Literal['set']
@@ -108,12 +109,12 @@ class SetAttribute:
         value = _parse_value(d.pop("value"))
 
 
-        set_attribute = cls(
+        set_an_attribute = cls(
             op=op,
             mrid=mrid,
             attribute=attribute,
             value=value,
         )
 
-        return set_attribute
+        return set_an_attribute
 

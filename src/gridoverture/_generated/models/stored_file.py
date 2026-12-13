@@ -26,12 +26,13 @@ class StoredFile:
     """ A stored file, known by its hash.
 
         Attributes:
-            id (UUID):
-            sha256 (str):
-            kind (str):
-            media_type (str):
-            size_bytes (int):
-            created_at (datetime.datetime):
+            id (UUID): The artifact's id
+            sha256 (str): The SHA-256 of its bytes, in hexadecimal
+            kind (str): What it is: `upload`, a file a user sent; `cgmes`, a version's model as a zip of its profiles;
+                `studio-project`, a version saved in the Studio; or what a job stored, such as `conversion_report` or `export`
+            media_type (str): Its media type
+            size_bytes (int): Its size, in bytes
+            created_at (datetime.datetime): When it was stored
      """
 
     id: UUID

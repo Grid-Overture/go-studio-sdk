@@ -11,6 +11,7 @@ from ... import errors
 from ...models.job import Job
 from ...models.problem import Problem
 from ...models.version_in import VersionIn
+from ...types import UNSET, Unset
 from typing import cast
 from uuid import UUID
 
@@ -20,9 +21,13 @@ def _get_kwargs(
     project_id: UUID,
     *,
     body: VersionIn,
+    idempotency_key: None | str | Unset = UNSET,
 
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
+    if not isinstance(idempotency_key, Unset):
+        headers["Idempotency-Key"] = idempotency_key
+
 
 
     
@@ -51,6 +56,13 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
         return response_202
 
+    if response.status_code == 401:
+        response_401 = Problem.from_dict(response.json())
+
+
+
+        return response_401
+
     if response.status_code == 403:
         response_403 = Problem.from_dict(response.json())
 
@@ -65,6 +77,20 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
         return response_404
 
+    if response.status_code == 408:
+        response_408 = Problem.from_dict(response.json())
+
+
+
+        return response_408
+
+    if response.status_code == 413:
+        response_413 = Problem.from_dict(response.json())
+
+
+
+        return response_413
+
     if response.status_code == 422:
         response_422 = Problem.from_dict(response.json())
 
@@ -72,12 +98,40 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
         return response_422
 
+    if response.status_code == 429:
+        response_429 = Problem.from_dict(response.json())
+
+
+
+        return response_429
+
     if response.status_code == 500:
         response_500 = Problem.from_dict(response.json())
 
 
 
         return response_500
+
+    if response.status_code == 502:
+        response_502 = Problem.from_dict(response.json())
+
+
+
+        return response_502
+
+    if response.status_code == 503:
+        response_503 = Problem.from_dict(response.json())
+
+
+
+        return response_503
+
+    if response.status_code == 504:
+        response_504 = Problem.from_dict(response.json())
+
+
+
+        return response_504
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -97,18 +151,25 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 def sync_detailed(
     project_id: UUID,
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
     body: VersionIn,
+    idempotency_key: None | str | Unset = UNSET,
 
 ) -> Response[Job | Problem]:
-    """ Create Version
+    """ Make a version
 
      Queue the job that makes a version: an import of an upload, or an edit of a version. The job
-    is launched once its row is committed (docs/adr/0004); a launch that fails leaves it pending
-    for the scheduler (docs/adr/0007).
+    starts once the request is committed; one that cannot start at once stays pending and is
+    started again later. When the job is done, its `result.version_id` is the new version. Only
+    the user who made a project adds versions to it: 403 on one shared with them.
 
     Args:
-        project_id (UUID):
+        project_id (UUID): The project's id.
+        idempotency_key (None | str | Unset): A key of your own for this request, 1 to 100 of `A-Z
+            a-z 0-9 . _ -`, new for each thing you mean to make: sent again with the same request
+            within 24 hours, it answers what the first one made, the job it queued or the project it
+            created, and makes no other. Sent with another request, 422 with the code
+            `idempotency_key_reused`. Another user's key is theirs.
         body (VersionIn): A version from an uploaded file in a format the converter reads
             (`artifact_id` and `format`),
             or from a version of the same project and CIM edits to it (`parent_id` and `edits`). A
@@ -131,6 +192,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         project_id=project_id,
 body=body,
+idempotency_key=idempotency_key,
 
     )
 
@@ -143,18 +205,25 @@ body=body,
 def sync(
     project_id: UUID,
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
     body: VersionIn,
+    idempotency_key: None | str | Unset = UNSET,
 
 ) -> Job | Problem | None:
-    """ Create Version
+    """ Make a version
 
      Queue the job that makes a version: an import of an upload, or an edit of a version. The job
-    is launched once its row is committed (docs/adr/0004); a launch that fails leaves it pending
-    for the scheduler (docs/adr/0007).
+    starts once the request is committed; one that cannot start at once stays pending and is
+    started again later. When the job is done, its `result.version_id` is the new version. Only
+    the user who made a project adds versions to it: 403 on one shared with them.
 
     Args:
-        project_id (UUID):
+        project_id (UUID): The project's id.
+        idempotency_key (None | str | Unset): A key of your own for this request, 1 to 100 of `A-Z
+            a-z 0-9 . _ -`, new for each thing you mean to make: sent again with the same request
+            within 24 hours, it answers what the first one made, the job it queued or the project it
+            created, and makes no other. Sent with another request, 422 with the code
+            `idempotency_key_reused`. Another user's key is theirs.
         body (VersionIn): A version from an uploaded file in a format the converter reads
             (`artifact_id` and `format`),
             or from a version of the same project and CIM edits to it (`parent_id` and `edits`). A
@@ -178,24 +247,32 @@ def sync(
         project_id=project_id,
 client=client,
 body=body,
+idempotency_key=idempotency_key,
 
     ).parsed
 
 async def asyncio_detailed(
     project_id: UUID,
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
     body: VersionIn,
+    idempotency_key: None | str | Unset = UNSET,
 
 ) -> Response[Job | Problem]:
-    """ Create Version
+    """ Make a version
 
      Queue the job that makes a version: an import of an upload, or an edit of a version. The job
-    is launched once its row is committed (docs/adr/0004); a launch that fails leaves it pending
-    for the scheduler (docs/adr/0007).
+    starts once the request is committed; one that cannot start at once stays pending and is
+    started again later. When the job is done, its `result.version_id` is the new version. Only
+    the user who made a project adds versions to it: 403 on one shared with them.
 
     Args:
-        project_id (UUID):
+        project_id (UUID): The project's id.
+        idempotency_key (None | str | Unset): A key of your own for this request, 1 to 100 of `A-Z
+            a-z 0-9 . _ -`, new for each thing you mean to make: sent again with the same request
+            within 24 hours, it answers what the first one made, the job it queued or the project it
+            created, and makes no other. Sent with another request, 422 with the code
+            `idempotency_key_reused`. Another user's key is theirs.
         body (VersionIn): A version from an uploaded file in a format the converter reads
             (`artifact_id` and `format`),
             or from a version of the same project and CIM edits to it (`parent_id` and `edits`). A
@@ -218,6 +295,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         project_id=project_id,
 body=body,
+idempotency_key=idempotency_key,
 
     )
 
@@ -230,18 +308,25 @@ body=body,
 async def asyncio(
     project_id: UUID,
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
     body: VersionIn,
+    idempotency_key: None | str | Unset = UNSET,
 
 ) -> Job | Problem | None:
-    """ Create Version
+    """ Make a version
 
      Queue the job that makes a version: an import of an upload, or an edit of a version. The job
-    is launched once its row is committed (docs/adr/0004); a launch that fails leaves it pending
-    for the scheduler (docs/adr/0007).
+    starts once the request is committed; one that cannot start at once stays pending and is
+    started again later. When the job is done, its `result.version_id` is the new version. Only
+    the user who made a project adds versions to it: 403 on one shared with them.
 
     Args:
-        project_id (UUID):
+        project_id (UUID): The project's id.
+        idempotency_key (None | str | Unset): A key of your own for this request, 1 to 100 of `A-Z
+            a-z 0-9 . _ -`, new for each thing you mean to make: sent again with the same request
+            within 24 hours, it answers what the first one made, the job it queued or the project it
+            created, and makes no other. Sent with another request, 422 with the code
+            `idempotency_key_reused`. Another user's key is theirs.
         body (VersionIn): A version from an uploaded file in a format the converter reads
             (`artifact_id` and `format`),
             or from a version of the same project and CIM edits to it (`parent_id` and `edits`). A
@@ -265,5 +350,6 @@ async def asyncio(
         project_id=project_id,
 client=client,
 body=body,
+idempotency_key=idempotency_key,
 
     )).parsed

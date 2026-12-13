@@ -16,20 +16,20 @@ from typing import Literal, cast
 
 
 
-T = TypeVar("T", bound="RemoveObject")
+T = TypeVar("T", bound="RemoveAnObject")
 
 
 
 @_attrs_define
-class RemoveObject:
+class RemoveAnObject:
     """ Removes an object, and with `dependents` the objects that exist only for it: its terminals,
     their flows and limits, a transformer's ends. Once every edit applies, nothing may point at
     what was removed.
 
         Attributes:
-            op (Literal['remove']):
-            mrid (str):
-            dependents (bool | Unset):  Default: False.
+            op (Literal['remove']): `remove`, which tells this edit from the others
+            mrid (str): The mRID of the object it acts on
+            dependents (bool | Unset): Whether the objects that exist only for it are removed with it Default: False.
      """
 
     op: Literal['remove']
@@ -72,11 +72,11 @@ class RemoveObject:
 
         dependents = d.pop("dependents", UNSET)
 
-        remove_object = cls(
+        remove_an_object = cls(
             op=op,
             mrid=mrid,
             dependents=dependents,
         )
 
-        return remove_object
+        return remove_an_object
 

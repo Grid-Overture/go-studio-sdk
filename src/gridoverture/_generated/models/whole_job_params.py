@@ -14,13 +14,15 @@ from ..types import UNSET, Unset
 
 
 
-T = TypeVar("T", bound="AddObjectValues")
+T = TypeVar("T", bound="WholeJobParams")
 
 
 
 @_attrs_define
-class AddObjectValues:
-    
+class WholeJobParams:
+    """ What a job was asked to do, whole, as it was queued: its body, with what the API adds.
+
+     """
 
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -40,12 +42,12 @@ class AddObjectValues:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        add_object_values = cls(
+        whole_job_params = cls(
         )
 
 
-        add_object_values.additional_properties = d
-        return add_object_values
+        whole_job_params.additional_properties = d
+        return whole_job_params
 
     @property
     def additional_keys(self) -> list[str]:

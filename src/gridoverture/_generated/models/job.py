@@ -13,6 +13,8 @@ from uuid import UUID
 import datetime
 
 if TYPE_CHECKING:
+  from ..models.job_omitted_params import JobOmittedParams
+  from ..models.job_omitted_result import JobOmittedResult
   from ..models.job_params import JobParams
   from ..models.job_progress_type_0 import JobProgressType0
   from ..models.job_result_type_0 import JobResultType0
@@ -27,28 +29,40 @@ T = TypeVar("T", bound="Job")
 
 @_attrs_define
 class Job:
-    """ Work the engine does outside the request. `result` says what it made once it is done.
+    """ Work the engine does outside the request. `result` says what it made once it is done. A field
+    of `params` or of `result` over 4 KiB as JSON is left out, and named in `omitted_params` or
+    `omitted_result`, so that reading a job while it runs stays small whatever it was asked: the
+    whole params are at `GET /jobs/{job_id}/params`, and a result's whole data in its artifacts.
 
         Attributes:
-            id (UUID):
-            kind (str):
-            status (str):
-            params (JobParams):
-            result (JobResultType0 | None):
-            error (None | str):
-            attempts (int):
+            id (UUID): The job's id
+            kind (str): What it does: `import` or `edit` make a version; `power_flow`, `validation`, `export` and
+                `rms_simulation` are studies; `curve_comparison` judges curves
+            status (str): `pending`, `running`, `done`, `failed` or `cancelled`
+            params (JobParams): What it was asked to do, as it was queued, but its fields over 4 KiB
+            omitted_params (JobOmittedParams): The fields of its params left out of `params` for their size, by name; empty
+                when none was
+            result (JobResultType0 | None): What it made, once done, but its fields over 4 KiB. A job that makes a version
+                gives `version_id` and the artifacts of its conversion; a study gives its artifacts by name in `outputs`, with a
+                few figures of its own. Null until then
+            omitted_result (JobOmittedResult): The fields of its result left out of `result` for their size, by name; empty
+                when none was
+            error (None | str): Why it failed, its first 4,096 characters and how many more there are; null unless it did
+            attempts (int): How many times it was started
             progress (JobProgressType0 | None): The stage it is at: waiting, starting, reading, running or storing
-            cancel_requested_at (datetime.datetime | None):
-            created_at (datetime.datetime):
-            started_at (datetime.datetime | None):
-            finished_at (datetime.datetime | None):
+            cancel_requested_at (datetime.datetime | None): When its cancellation was asked; null if it never was
+            created_at (datetime.datetime): When it was queued
+            started_at (datetime.datetime | None): When it last started; null while pending
+            finished_at (datetime.datetime | None): When it ended, done, failed or cancelled; null until then
      """
 
     id: UUID
     kind: str
     status: str
     params: JobParams
+    omitted_params: JobOmittedParams
     result: JobResultType0 | None
+    omitted_result: JobOmittedResult
     error: None | str
     attempts: int
     progress: JobProgressType0 | None
@@ -63,6 +77,8 @@ class Job:
 
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.job_omitted_params import JobOmittedParams # noqa: PLC0415
+        from ..models.job_omitted_result import JobOmittedResult # noqa: PLC0415
         from ..models.job_params import JobParams # noqa: PLC0415
         from ..models.job_progress_type_0 import JobProgressType0 # noqa: PLC0415
         from ..models.job_result_type_0 import JobResultType0 # noqa: PLC0415
@@ -74,11 +90,15 @@ class Job:
 
         params = self.params.to_dict()
 
+        omitted_params = self.omitted_params.to_dict()
+
         result: dict[str, Any] | None
         if isinstance(self.result, JobResultType0):
             result = self.result.to_dict()
         else:
             result = self.result
+
+        omitted_result = self.omitted_result.to_dict()
 
         error: None | str
         error = self.error
@@ -119,7 +139,9 @@ class Job:
             "kind": kind,
             "status": status,
             "params": params,
+            "omitted_params": omitted_params,
             "result": result,
+            "omitted_result": omitted_result,
             "error": error,
             "attempts": attempts,
             "progress": progress,
@@ -135,6 +157,8 @@ class Job:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.job_omitted_params import JobOmittedParams # noqa: PLC0415
+        from ..models.job_omitted_result import JobOmittedResult # noqa: PLC0415
         from ..models.job_params import JobParams # noqa: PLC0415
         from ..models.job_progress_type_0 import JobProgressType0 # noqa: PLC0415
         from ..models.job_result_type_0 import JobResultType0 # noqa: PLC0415
@@ -149,6 +173,11 @@ class Job:
         status = d.pop("status")
 
         params = JobParams.from_dict(d.pop("params"))
+
+
+
+
+        omitted_params = JobOmittedParams.from_dict(d.pop("omitted_params"))
 
 
 
@@ -169,6 +198,11 @@ class Job:
             return cast(JobResultType0 | None, data)
 
         result = _parse_result(d.pop("result"))
+
+
+        omitted_result = JobOmittedResult.from_dict(d.pop("omitted_result"))
+
+
 
 
         def _parse_error(data: object) -> None | str:
@@ -263,7 +297,9 @@ class Job:
             kind=kind,
             status=status,
             params=params,
+            omitted_params=omitted_params,
             result=result,
+            omitted_result=omitted_result,
             error=error,
             attempts=attempts,
             progress=progress,

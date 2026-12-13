@@ -10,22 +10,40 @@ from ... import errors
 
 from ...models.job import Job
 from ...models.problem import Problem
+from ...types import UNSET, Unset
 from typing import cast
 
 
 
 def _get_kwargs(
-    
+    *,
+    limit: int | Unset = 50,
+    before: None | str | Unset = UNSET,
+
 ) -> dict[str, Any]:
     
 
     
 
-    
+    params: dict[str, Any] = {}
+
+    params["limit"] = limit
+
+    json_before: None | str | Unset
+    if isinstance(before, Unset):
+        json_before = UNSET
+    else:
+        json_before = before
+    params["before"] = json_before
+
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/v1/jobs",
+        "params": params,
     }
 
 
@@ -46,12 +64,61 @@ def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
         return response_200
 
+    if response.status_code == 401:
+        response_401 = Problem.from_dict(response.json())
+
+
+
+        return response_401
+
+    if response.status_code == 408:
+        response_408 = Problem.from_dict(response.json())
+
+
+
+        return response_408
+
+    if response.status_code == 422:
+        response_422 = Problem.from_dict(response.json())
+
+
+
+        return response_422
+
+    if response.status_code == 429:
+        response_429 = Problem.from_dict(response.json())
+
+
+
+        return response_429
+
     if response.status_code == 500:
         response_500 = Problem.from_dict(response.json())
 
 
 
         return response_500
+
+    if response.status_code == 502:
+        response_502 = Problem.from_dict(response.json())
+
+
+
+        return response_502
+
+    if response.status_code == 503:
+        response_503 = Problem.from_dict(response.json())
+
+
+
+        return response_503
+
+    if response.status_code == 504:
+        response_504 = Problem.from_dict(response.json())
+
+
+
+        return response_504
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -70,12 +137,20 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 
 def sync_detailed(
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
+    limit: int | Unset = 50,
+    before: None | str | Unset = UNSET,
 
 ) -> Response[Problem | list[Job]]:
-    """ List Jobs
+    """ List the jobs
 
-     The jobs the user queued, newest first, at most 50.
+     The jobs the user queued, the newest first, a page at a time.
+
+    Args:
+        limit (int | Unset): How many at most, up to 200. The `Link` header of the answer, with
+            `rel="next"`, gives the next page when there is one. Default: 50.
+        before (None | str | Unset): The cursor of the next page, as the previous page's `Link`
+            `rel="next"` gave it. Absent for the first page.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -87,7 +162,9 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        
+        limit=limit,
+before=before,
+
     )
 
     response = client.get_httpx_client().request(
@@ -98,12 +175,20 @@ def sync_detailed(
 
 def sync(
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
+    limit: int | Unset = 50,
+    before: None | str | Unset = UNSET,
 
 ) -> Problem | list[Job] | None:
-    """ List Jobs
+    """ List the jobs
 
-     The jobs the user queued, newest first, at most 50.
+     The jobs the user queued, the newest first, a page at a time.
+
+    Args:
+        limit (int | Unset): How many at most, up to 200. The `Link` header of the answer, with
+            `rel="next"`, gives the next page when there is one. Default: 50.
+        before (None | str | Unset): The cursor of the next page, as the previous page's `Link`
+            `rel="next"` gave it. Absent for the first page.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -116,17 +201,27 @@ def sync(
 
     return sync_detailed(
         client=client,
+limit=limit,
+before=before,
 
     ).parsed
 
 async def asyncio_detailed(
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
+    limit: int | Unset = 50,
+    before: None | str | Unset = UNSET,
 
 ) -> Response[Problem | list[Job]]:
-    """ List Jobs
+    """ List the jobs
 
-     The jobs the user queued, newest first, at most 50.
+     The jobs the user queued, the newest first, a page at a time.
+
+    Args:
+        limit (int | Unset): How many at most, up to 200. The `Link` header of the answer, with
+            `rel="next"`, gives the next page when there is one. Default: 50.
+        before (None | str | Unset): The cursor of the next page, as the previous page's `Link`
+            `rel="next"` gave it. Absent for the first page.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -138,7 +233,9 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        
+        limit=limit,
+before=before,
+
     )
 
     response = await client.get_async_httpx_client().request(
@@ -149,12 +246,20 @@ async def asyncio_detailed(
 
 async def asyncio(
     *,
-    client: AuthenticatedClient | Client,
+    client: AuthenticatedClient,
+    limit: int | Unset = 50,
+    before: None | str | Unset = UNSET,
 
 ) -> Problem | list[Job] | None:
-    """ List Jobs
+    """ List the jobs
 
-     The jobs the user queued, newest first, at most 50.
+     The jobs the user queued, the newest first, a page at a time.
+
+    Args:
+        limit (int | Unset): How many at most, up to 200. The `Link` header of the answer, with
+            `rel="next"`, gives the next page when there is one. Default: 50.
+        before (None | str | Unset): The cursor of the next page, as the previous page's `Link`
+            `rel="next"` gave it. Absent for the first page.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -167,5 +272,7 @@ async def asyncio(
 
     return (await asyncio_detailed(
         client=client,
+limit=limit,
+before=before,
 
     )).parsed

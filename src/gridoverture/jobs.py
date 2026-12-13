@@ -11,7 +11,11 @@ import uuid
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
-from ._generated.api.jobs import cancel_job_jobs_job_id_cancel_post, get_job_jobs_job_id_get
+from ._generated.api.jobs import (
+    cancel_job_jobs_job_id_cancel_post,
+    get_job_jobs_job_id_get,
+    get_job_params_jobs_job_id_params_get,
+)
 from ._generated.models import Job as JobBody
 from .errors import JobCancelledError, JobFailedError, JobTimeoutError
 
@@ -66,8 +70,35 @@ class Job(Generic[T]):
 
     @property
     def params(self) -> dict[str, Any]:
-        """What the job was asked to do, as the API keeps it."""
+        """
+        What the job was asked to do, as the API lists it: a field over 4 KiB, such as the
+        touched objects of a large session's validation, is left out and named in
+        `omitted_params`. `whole_params` reads them all.
+        """
         return self._body.params.to_dict()
+
+    @property
+    def omitted_params(self) -> dict[str, dict[str, int | None]]:
+        """
+        The fields left out of `params` for their size, by name, each as the API describes it:
+        `items`, how many it holds (None for one that is no list), and `size_bytes`, its size as
+        JSON. Empty when none was.
+        """
+        return {
+            field: omitted.to_dict()
+            for field, omitted in self._body.omitted_params.additional_properties.items()
+        }
+
+    def whole_params(self) -> dict[str, Any]:
+        """
+        What the job was asked to do, whole, as it was queued: `params` with the fields
+        `omitted_params` names.
+
+        Raises:
+            NotFoundError: The user does not see the job.
+        """
+        whole = self._api.call(get_job_params_jobs_job_id_params_get, job_id=self.id)
+        return whole.to_dict()
 
     @property
     def done(self) -> bool:
