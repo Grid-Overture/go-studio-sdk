@@ -130,3 +130,53 @@ def test_find_refuses_none_and_several(version):
     assert str(missing.value) == "no EnergyConsumer named 'Load 99 1'"
     with pytest.raises(ValueError, match="2 objects are named '1': line-1, line-2"):
         version.find("ACLineSegment", "1")
+
+
+PROT = (
+    '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"'
+    ' xmlns:cim="http://iec.ch/TC57/CIM100#"'
+    ' xmlns:prot="https://gridoverture.ai/cgmes-extension/protection/1#">'
+    '<prot:ProtectionDevice rdf:ID="_relay-1">'
+    "<cim:IdentifiedObject.name>Relay 1</cim:IdentifiedObject.name>"
+    '<prot:ProtectionDevice.ProtectedEquipment rdf:resource="#_line-1"/>'
+    "</prot:ProtectionDevice>"
+    '<prot:DistanceFunction rdf:ID="_zone-function-1">'
+    "<cim:IdentifiedObject.name>Distance 1</cim:IdentifiedObject.name>"
+    '<prot:ProtectionFunction.ProtectionDevice rdf:resource="#_relay-1"/>'
+    "</prot:DistanceFunction>"
+    "</rdf:RDF>"
+)
+
+
+def test_protections_classes_are_in_the_hierarchy_beside_cgmes():
+    """Grid Overture's protection vocabulary (ADR 0015): its 13 classes and their parents."""
+    from gridoverture._generated.cim_classes import PARENTS, PROTECTION
+
+    assert PROTECTION == "https://gridoverture.ai/cgmes-extension/protection/1#"
+    assert PARENTS["ProtectionDevice"] == "IdentifiedObject"
+    for function in ("DistanceFunction", "OverCurrentFunction", "VoltageFunction"):
+        assert is_a(function, "ProtectionFunction") and is_a(function, "IdentifiedObject")
+    assert not is_a("FuseLink", "Equipment")
+
+
+def test_a_models_protection_objects_are_read_and_found_by_their_classes(client, api):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as bundle:
+        bundle.writestr("model_EQ.xml", EQ)
+        bundle.writestr("model_PROT.xml", PROT)
+    body = version_body(project_body()["id"])
+    api.on("GET", f"/versions/{body['id']}", ok(body))
+    url = f"{STORAGE}/bucket/model.zip"
+    api.on("GET", f"/artifacts/{body['file']['id']}", ok(artifact_body(body["file"]["id"], url)))
+    api.on("GET", "/bucket/model.zip", httpx2.Response(200, content=buffer.getvalue()))
+    version = client.get_version(body["id"])
+
+    relay = version.find("ProtectionDevice", "Relay 1")
+    function = version.find("ProtectionFunction", "Distance 1")
+
+    assert (relay.mrid, relay["ProtectionDevice.ProtectedEquipment"]) == ("relay-1", "line-1")
+    assert (function.cim_class, function["ProtectionFunction.ProtectionDevice"]) == (
+        "DistanceFunction",
+        "relay-1",
+    )
+    assert [o.name for o in version.objects("IdentifiedObject", name="Relay 1")] == ["Relay 1"]

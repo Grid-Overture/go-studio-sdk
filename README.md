@@ -80,7 +80,7 @@ HTTP route under it.
 | **Projects** | `client.projects.list()` (every page, as an iterator), `.list_all(max_items)`, `.get(name)`, `.get_by_id(id)`, `.create(name)` | `GET /projects`, `GET /projects/{id}`, `POST /projects` |
 | **Import a model** | `project.versions.import_file(path)`: `.raw`, `.m`, `.json`, `.veragrid`, `.cdf`, and CGMES or PowerFactory pf2xml as a zip or a folder | `POST /uploads`, `POST /uploads/{id}/complete`, `POST /projects/{id}/versions` |
 | **Versions** | `project.versions.list()`, `.list_all(max_items)`, `.latest()`, `client.get_version(id)`, `version.download(path)` | `GET /projects/{id}/versions`, `GET /versions/{id}` |
-| **Find objects** | `version.find("EnergyConsumer", "Load 3 1")`, `version.objects("Switch")`, subclasses included | the version's CGMES file, read on your machine |
+| **Find objects** | `version.find("EnergyConsumer", "Load 3 1")`, `version.objects("Switch")`, subclasses included, protection's too (`version.objects("ProtectionFunction")`) | the version's CGMES file, read on your machine |
 | **Edit** | `version.edit([go.SetAttribute(...), go.AddObject(...), go.RemoveObject(...)])` makes a child version; the parent never changes | `POST /projects/{id}/versions` |
 | **Power flow** | `version.power_flow(go.PowerFlowSettings(...))`: buses, branches and violations as tables | `POST /power-flows` |
 | **Validate** | `version.validate()`: structure, consistency and physics findings | `POST /validations` |
@@ -182,5 +182,7 @@ release is cut.
 
 [AGPL-3.0-or-later](LICENSE). The CGMES 3.0 class hierarchy in
 [`spec/cgmes-3.0-class-parents.json`](spec/cgmes-3.0-class-parents.json) is derived from ENTSO-E's
-CGMES 3.0 vocabularies, published under Apache-2.0. The Grid Overture name and logo are trademarks
+CGMES 3.0 vocabularies, published under Apache-2.0; the one in
+[`spec/protection-class-parents.json`](spec/protection-class-parents.json) is Grid Overture's own
+protection vocabulary. The Grid Overture name and logo are trademarks
 of Grid Overture and are not covered by the license.

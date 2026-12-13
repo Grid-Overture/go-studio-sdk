@@ -36,6 +36,11 @@ Implements API contract 1.1.0, from the platform's public API at
   and is retried once with the same key after a transport error or a 502, 503 or 504, so a lost
   answer never queues a second job. A key reused with another request raises
   `IdempotencyKeyReusedError`. Needs API contract 1.1.0, which this release implements.
+- Protection (GO-918, the platform's GO-410): the 13 classes of Grid Overture's protection
+  vocabulary (ADR 0015), such as `ProtectionDevice` and `DistanceFunction`, are in the class
+  hierarchy, and a model's protection objects, in their own namespace, are read with the rest:
+  `version.find("ProtectionFunction", "Distance 1")` finds a `DistanceFunction`. The API has no
+  protection route of its own: they are read from the version's file.
 
 ### Fixed
 

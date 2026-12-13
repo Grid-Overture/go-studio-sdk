@@ -1,0 +1,21 @@
+{
+  "description": "Each class of Grid Overture's protection vocabulary, version 1 (ADR 0015), and the class it specializes: the classes CGMES 3.0 has no place for, such as a relay and its protection functions, written in their own namespace, https://gridoverture.ai/cgmes-extension/protection/1#. A new version of the vocabulary is a new namespace, so this one does not change; a new one is vendored beside it.",
+  "source": "https://github.com/Grid-Overture/go-studio, packages/interop/src/gridoverture_interop/standards/gridoverture/Protection-AP-Voc-RDFS-1.rdf (vocabulary version 1.8.0), read through gridoverture_interop.cgmes.schema",
+  "commit": "2d6d8442436aab7b6ab10bee777cc713084f2f7a",
+  "namespace": "https://gridoverture.ai/cgmes-extension/protection/1#",
+  "parents": {
+    "DistanceFunction": "ProtectionFunction",
+    "DistanceZone": "IdentifiedObject",
+    "FrequencyFunction": "ProtectionFunction",
+    "FrequencyStage": "IdentifiedObject",
+    "FuseCurvePoint": "IdentifiedObject",
+    "FuseLink": "IdentifiedObject",
+    "OverCurrentCurvePoint": "IdentifiedObject",
+    "OverCurrentFunction": "ProtectionFunction",
+    "OverCurrentStage": "IdentifiedObject",
+    "ProtectionDevice": "IdentifiedObject",
+    "ProtectionFunction": "IdentifiedObject",
+    "VoltageFunction": "ProtectionFunction",
+    "VoltageStage": "IdentifiedObject"
+  }
+}
