@@ -27,12 +27,15 @@ and builds the wheel. Pull requests target `main`.
 
 ## The generated client
 
-`src/gridoverture/_generated` is never edited by hand. `make generate` writes it from the two
+`src/gridoverture/_generated` is never edited by hand. `make generate` writes it from the three
 files in `spec/`:
 
 - `openapi.public.json`, the platform's public routes, at the platform version in `PLATFORM_REF`.
 - `cgmes-3.0-class-parents.json`, the CGMES 3.0 class hierarchy. CGMES 3.0 is fixed, so this one
   does not follow the platform.
+- `protection-class-parents.json`, the classes of the platform's own protection vocabulary
+  (ADR 0015), in their own namespace, with the platform commit they were read at. A version of the
+  vocabulary never changes: a new one is a new namespace, vendored beside it.
 
 To take a newer `openapi.public.json`, copy it from the platform at its release tag
 (`services/api/openapi.public.json`) and run:

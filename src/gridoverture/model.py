@@ -19,7 +19,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from ._generated.cim_classes import PARENTS
+from ._generated.cim_classes import PARENTS, PROTECTION
 
 RDF = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}"
 NUMBER = re.compile(r"^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$")
@@ -102,8 +102,10 @@ def read(file, classes: dict[str, str], values: dict[str, dict[str, Any]]) -> No
         if identifier is None or not element.tag.startswith("{"):
             continue
         namespace, _, cls = element.tag[1:].partition("}")
-        # CIM's own classes, not the header of each file (ModelDescription's FullModel)
-        if not namespace.startswith("http://iec.ch/TC57/") or "ModelDescription" in namespace:
+        # CIM's own classes and protection's, not the header of each file (ModelDescription's
+        # FullModel)
+        cim = namespace.startswith("http://iec.ch/TC57/") and "ModelDescription" not in namespace
+        if not cim and namespace != PROTECTION:
             continue
         mrid = key_of(identifier)
         # the profile that defines it (rdf:ID) says its class; another only describes it

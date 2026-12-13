@@ -19,7 +19,8 @@ also has a docstring, so `help(go.Version)` says the same.
 - `gridoverture._generated` holds a low-level client generated with openapi-python-client, on
   httpx2 (the successor of httpx that the generator uses), from `spec/openapi.public.json`: the
   platform's public routes only, the ones its gateway lets through. Next to it, the CGMES 3.0 class
-  hierarchy, generated from `spec/cgmes-3.0-class-parents.json`, which comes from ENTSO-E's RDFS.
+  hierarchy, generated from `spec/cgmes-3.0-class-parents.json`, which comes from ENTSO-E's RDFS,
+  and from `spec/protection-class-parents.json`, the platform's protection vocabulary.
   It is private, never edited by hand, and regenerated with `make generate`. A test fails when it
   is stale against either file.
 - Everything else, documented below, is written by hand on top of it, and is the public API.
@@ -159,6 +160,11 @@ class CimObject:
   `WindGeneratingUnit`. `exact=True` matches the class itself only. The hierarchy is generated
   into `gridoverture._generated` from ENTSO-E's CGMES 3.0 vocabularies (`make generate`). A
   version is always CGMES 3.0, so CGMES 2.4.15's hierarchy is not needed.
+- Protection's classes, Grid Overture's own vocabulary for what CGMES 3.0 has no place for
+  (`ProtectionDevice`, `ProtectionFunction` and its `DistanceFunction`, `OverCurrentFunction`,
+  `FrequencyFunction`, `VoltageFunction`, their stages and zones, fuses and their curves), are in
+  the same hierarchy, and a model's protection objects are read with the rest: `"ProtectionFunction"`
+  finds a `DistanceFunction`.
 - A value is a `bool` or a `float` when CGMES writes it as one, a reference is the mRID it points
   at, an enumeration is its name (`WindingConnection.D`), and the rest, names among them, is text.
 
